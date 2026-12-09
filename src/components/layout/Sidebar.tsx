@@ -20,12 +20,16 @@ import {
   Target,
   PenTool,
   Route,
+  UserPlus,
+  Hourglass,
+  Briefcase,
 } from 'lucide-react'
 import { cn, getInitials } from '@/lib/utils'
 import { useAppDispatch, useCurrentUser } from '@/store/hooks'
 import { clearCredentials } from '@/store/slices/authSlice'
 import { useLogoutMutation } from '@/store/api/authApi'
 import { useGetNotificationsQuery } from '@/store/api/dashboardApi'
+import { useGetQueueCountsQuery, type QueueCounts } from '@/store/api/opsQueuesApi'
 import { NAV_ITEMS } from '@/lib/constants'
 
 const ICON_MAP: Record<string, React.ComponentType<{ size?: number; className?: string }>> = {
@@ -42,6 +46,9 @@ const ICON_MAP: Record<string, React.ComponentType<{ size?: number; className?: 
   Target,
   PenTool,
   Route,
+  UserPlus,
+  Hourglass,
+  Briefcase,
 }
 
 interface SidebarProps {
@@ -54,6 +61,8 @@ export function Sidebar({ onNavigate }: SidebarProps) {
   const user = useCurrentUser()
   const [logoutApi] = useLogoutMutation()
   const { data: notifications = [] } = useGetNotificationsQuery({ isRead: false, limit: 50 })
+  // Work waiting in the hand-worked queues; refreshed every 2 minutes and after any change there.
+  const { data: queueCounts = {} as QueueCounts } = useGetQueueCountsQuery(undefined, { skip: !user, pollingInterval: 120_000 })
 
   const unreadCount = notifications.filter(n => !n.isRead).length
   const hasUnread = unreadCount > 0
@@ -153,6 +162,11 @@ export function Sidebar({ onNavigate }: SidebarProps) {
                     >
                       {Icon && <Icon size={15} className="flex-shrink-0" />}
                       <span className="flex-1">{item.label}</span>
+                      {item.count && queueCounts[item.count] ? (
+                        <span className="bg-red-500 text-white text-[10px] font-bold rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1">
+                          {queueCounts[item.count]! > 99 ? '99+' : queueCounts[item.count]}
+                        </span>
+                      ) : null}
                     </Link>
                   )
                 })}

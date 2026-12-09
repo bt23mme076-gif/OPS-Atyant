@@ -90,7 +90,15 @@ export const LINKEDIN_ENGAGEMENT_TYPES = [
   'comment', 'reaction', 'dm', 'connection_request', 'profile_view', 'inbound',
 ] as const
 
-export const NAV_ITEMS = [
+export interface NavItem {
+  href: string
+  label: string
+  icon: string
+  roles: string[]
+  count?: 'invites' | 'hireLeads' | 'sessionRequests' // sidebar badge, from GET /atyant/queues/counts
+}
+
+export const NAV_ITEMS: { section: string; items: NavItem[] }[] = [
   {
     section: 'Overview', items: [
       { href: '/dashboard', label: 'Dashboard', icon: 'LayoutDashboard', roles: [ROLES.SUPER_ADMIN, ROLES.MANAGER, ROLES.INTERN] },
@@ -102,11 +110,14 @@ export const NAV_ITEMS = [
       { href: '/students', label: 'Students', icon: 'GraduationCap', roles: [ROLES.SUPER_ADMIN, ROLES.MANAGER] },
       { href: '/sessions', label: 'Sessions', icon: 'Video', roles: [ROLES.SUPER_ADMIN, ROLES.MANAGER] },
       { href: '/journeys', label: 'Student Journeys', icon: 'Route', roles: [ROLES.SUPER_ADMIN, ROLES.MANAGER] },
+      { href: '/mentor-invites', label: 'Mentor Invites', icon: 'UserPlus', roles: [ROLES.SUPER_ADMIN, ROLES.MANAGER, ROLES.INTERN], count: 'invites' },
+      { href: '/session-requests', label: 'Session Requests', icon: 'Hourglass', roles: [ROLES.SUPER_ADMIN, ROLES.MANAGER], count: 'sessionRequests' },
     ]
   },
   {
     section: 'Growth', items: [
       { href: '/linkedin', label: 'LinkedIn', icon: 'Linkedin', roles: [ROLES.SUPER_ADMIN, ROLES.MANAGER, ROLES.INTERN] },
+      { href: '/hire-leads', label: 'Hire Leads', icon: 'Briefcase', roles: [ROLES.SUPER_ADMIN, ROLES.MANAGER], count: 'hireLeads' },
     ]
   },
   {
