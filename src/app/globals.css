@@ -250,9 +250,28 @@ body {
 .btn-danger:hover {
   background: #FEE2E2;
 }
-/* ── Login page motion ───────────────────────────────────────────────────────── */
-@keyframes login-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+/* ── Login page ──────────────────────────────────────────────────────────────── */
 @keyframes login-marquee { to { transform: translateX(-50%); } }
-.login-float { animation: login-float 6s ease-in-out infinite; }
-.login-marquee { animation: login-marquee 40s linear infinite; }
-@media (prefers-reduced-motion: reduce) { .login-float, .login-marquee { animation: none; } }
+@keyframes login-blink { 50% { opacity: 0; } }
+@keyframes login-rise { from { opacity: 0; transform: translateY(18px); } }
+.login-marquee { animation: login-marquee 70s linear infinite; }
+.login-caret { animation: login-blink 1s steps(1) infinite; }
+.login-rise { animation: login-rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.login-outline { color: transparent; -webkit-text-stroke: 1px rgba(255,255,255,0.11); }
+.login-tile {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid rgba(255,255,255,0.1);
+  background: rgba(30,41,59,0.72);
+  backdrop-filter: blur(10px);
+}
+/* cursor spotlight — --x/--y are set per tile from the page's mousemove */
+.login-tile::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(380px circle at var(--x, -999px) var(--y, -999px), rgba(37,99,235,0.3), transparent 60%);
+}
+@media (prefers-reduced-motion: reduce) { .login-marquee, .login-caret, .login-rise { animation: none; } }

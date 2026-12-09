@@ -9,6 +9,7 @@ import { useLoginMutation } from '@/store/api/authApi'
 import { useAppDispatch, useIsAuthenticated } from '@/store/hooks'
 import { setCredentials } from '@/store/slices/authSlice'
 import { extractErrorMessage } from '@/lib/utils'
+import { AuthShell, AuthCard, BLUE, labelCls, authHeadingCls, reducedMotion } from '@/components/auth/AuthShell'
 
 const schema = z.object({
   email:    z.string().email('Enter a valid email'),
@@ -16,22 +17,45 @@ const schema = z.object({
 })
 type Form = z.infer<typeof schema>
 
-const SIDEBAR = '#1E293B' // same frame colour as .ops-sidebar
+const MODULES = ['Tasks', 'Mentor Invites', 'Session Requests', 'Hire Leads', 'Outreach', 'Student Journeys', 'Content', 'LinkedIn', 'Command Centre']
+// Decorative only — example lines for the typewriter, not real task data.
+const MISSIONS = ['ping the mentors before lunch', 'match a student to a mentor', 'chase the hire leads', 'log the session notes', 'close the loop. ship it.']
 
-const TICKER = ['Tasks', 'Mentor Invites', 'Session Requests', 'Hire Leads', 'Outreach', 'Student Journeys', 'Content', 'LinkedIn', 'Command Centre']
+const inputCls = 'w-full px-3.5 py-2.5 rounded-lg text-sm border border-white/15 bg-white/5 text-white placeholder:text-white/25 focus:outline-none focus:border-blue-400 focus:bg-white/[0.08] transition-colors'
 
-// Decorative only — illustrates the kind of work that lives inside OPS. Colours are the app's status tokens.
-const CARDS = [
-  { tag: 'OUTREACH', title: 'Ping the mentors before lunch', fg: 'var(--color-success)', bg: 'var(--color-success-bg)', pos: 'left-0 top-4 -rotate-6',     delay: '0s',  done: true  },
-  { tag: 'SESSIONS', title: 'Match a student to a mentor',   fg: 'var(--color-primary)', bg: '#EFF6FF',                 pos: 'right-0 top-32 rotate-3',   delay: '-2s', done: false },
-  { tag: 'SHIP',     title: 'Close the loop. Log it.',       fg: 'var(--color-warning)', bg: 'var(--color-warning-bg)', pos: 'left-8 bottom-4 -rotate-2', delay: '-4s', done: false },
-]
+function useTypewriter(lines: string[]) {
+  const [text, setText] = useState('')
+  useEffect(() => {
+    if (reducedMotion()) { setText(lines[0]); return }
+    let n = 0, i = 0, dir = 1, t: ReturnType<typeof setTimeout>
+    const tick = () => {
+      i += dir
+      setText(lines[n].slice(0, i))
+      let delay = dir > 0 ? 55 : 22
+      if (dir > 0 && i === lines[n].length) { dir = -1; delay = 1700 }
+      else if (dir < 0 && i === 0) { dir = 1; n = (n + 1) % lines.length; delay = 350 }
+      t = setTimeout(tick, delay)
+    }
+    t = setTimeout(tick, 600)
+    return () => clearTimeout(t)
+  }, [lines])
+  return text
+}
+
+// null until mounted so server and client render the same markup
+function useNow() {
+  const [now, setNow] = useState<Date | null>(null)
+  useEffect(() => { setNow(new Date()); const t = setInterval(() => setNow(new Date()), 1000); return () => clearInterval(t) }, [])
+  return now
+}
 
 export default function LoginPage() {
   const dispatch = useAppDispatch()
   const isAuth   = useIsAuthenticated()
   const [showPw, setShowPw] = useState(false)
   const [login, { isLoading }] = useLoginMutation()
+  const typed = useTypewriter(MISSIONS)
+  const now = useNow()
 
   useEffect(() => { if (isAuth) window.location.href = '/dashboard' }, [isAuth])
 
@@ -46,133 +70,97 @@ export default function LoginPage() {
     } catch (err) { toast.error(extractErrorMessage(err)) }
   }
 
-  const logo = (
-    <div className="flex items-center gap-2.5">
-      <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-[#2563EB]">
-        <span className="text-white font-bold text-sm">A</span>
-      </div>
-      <div>
-        <div className="text-white font-bold text-base leading-tight tracking-tight">Atyant</div>
-        <div className="text-[10px] text-white/40 uppercase tracking-widest">OPS — Internal</div>
-      </div>
-    </div>
-  )
+  const ist = { timeZone: 'Asia/Kolkata' }
+  const [hh, mm, ss] = now ? now.toLocaleTimeString('en-GB', { ...ist, hour12: false }).split(':') : ['--', '--', '--']
+  const date = now ? now.toLocaleDateString('en-GB', { ...ist, weekday: 'short', day: '2-digit', month: 'short' }) : ''
+  const hr = Number(hh)
+  const greeting = !now ? 'Hello' : hr < 5 ? 'Burning the midnight oil' : hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening'
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row" style={{ background: 'var(--color-bg)' }}>
-      {/* mobile bar — mirrors .ops-mobile-bar */}
-      <div className="lg:hidden flex items-center px-4 flex-shrink-0" style={{ background: SIDEBAR, height: 'var(--topbar-height)' }}>{logo}</div>
-
-      {/* pitch — sidebar frame */}
-      <div className="hidden lg:flex relative flex-1 flex-col overflow-hidden text-white" style={{ background: SIDEBAR }}>
-        <div aria-hidden className="pointer-events-none absolute inset-0" style={{
-          backgroundImage: 'linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px)',
-          backgroundSize: '48px 48px',
-          maskImage: 'radial-gradient(ellipse at 40% 45%, black 15%, transparent 75%)',
-          WebkitMaskImage: 'radial-gradient(ellipse at 40% 45%, black 15%, transparent 75%)',
-        }} />
-        <div aria-hidden className="pointer-events-none absolute -top-40 -left-40 w-[520px] h-[520px] rounded-full blur-[140px] opacity-40 bg-[#2563EB]" />
-
-        <div className="relative flex-1 flex flex-col p-12 xl:p-16">
-          {logo}
-          <div className="flex-1 flex items-center justify-between gap-10">
-            <div>
-              <span className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-[11px] font-semibold uppercase tracking-widest mb-6"
-                style={{ background: 'var(--color-warning-bg)', color: 'var(--color-warning)' }}>
-                <span className="w-1.5 h-1.5 rounded-full animate-pulse motion-reduce:animate-none" style={{ background: 'var(--color-warning)' }} /> Team eyes only
-              </span>
-              <h1 className="whitespace-nowrap text-5xl min-[1800px]:text-7xl font-bold leading-[1.05] tracking-tight">
-                Clock in.<br />Grab your tasks.<br />
-                <span className="inline-block -rotate-1 mt-2 px-3 pb-1 rounded-lg bg-[#2563EB]">Ship it.</span>
-              </h1>
-              <p className="mt-8 max-w-md text-white/50 leading-relaxed">
-                The engine room of Atyant. Building the mentorship layer India needs — one task at a time.
-              </p>
-            </div>
-
-            {/* illustration: orbit + floating task cards */}
-            <div aria-hidden className="hidden 2xl:block relative w-[400px] h-[400px] flex-shrink-0">
-              <svg viewBox="0 0 400 400" className="absolute inset-0 w-full h-full" fill="none">
-                <circle cx="200" cy="200" r="185" stroke="white" strokeOpacity=".1" strokeDasharray="4 8" />
-                <circle cx="200" cy="200" r="130" stroke="white" strokeOpacity=".14" />
-                <circle cx="200" cy="200" r="75" stroke="#2563EB" strokeOpacity=".7" strokeDasharray="2 6" />
-                <g className="animate-spin motion-reduce:animate-none" style={{ transformOrigin: '200px 200px', animationDuration: '40s' }}>
-                  <circle cx="330" cy="200" r="7" fill="#16A34A" />
-                  <circle cx="200" cy="15" r="5" fill="#D97706" />
-                  <circle cx="125" cy="200" r="4" fill="#DC2626" />
-                </g>
-                <circle cx="200" cy="200" r="44" fill="#2563EB" fillOpacity=".25" />
-                <circle cx="200" cy="200" r="30" fill="#2563EB" />
-                <text x="200" y="210" textAnchor="middle" fill="white" fontWeight="700" fontSize="28">A</text>
-                <path d="M360 55 l4 12 12 4 -12 4 -4 12 -4 -12 -12 -4 12 -4z" fill="white" fillOpacity=".8" />
-                <path d="M45 320 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z" fill="white" fillOpacity=".5" />
-              </svg>
-              {CARDS.map(c => (
-                <div key={c.tag} className={`absolute ${c.pos}`}>
-                  <div className="login-float" style={{ animationDelay: c.delay }}>
-                    <div className="card w-52 p-3.5 shadow-xl">
-                      <span className="inline-block text-[10px] font-semibold tracking-widest px-2 py-0.5 rounded-full mb-2.5" style={{ background: c.bg, color: c.fg }}>{c.tag}</span>
-                      <div className="flex items-start gap-2">
-                        <span className="mt-0.5 w-4 h-4 rounded border flex-shrink-0 flex items-center justify-center text-[10px] font-bold text-white"
-                          style={c.done ? { background: c.fg, borderColor: c.fg } : { borderColor: 'var(--color-border)' }}>
-                          {c.done && '✓'}
-                        </span>
-                        <p className={`text-sm font-medium leading-snug ${c.done ? 'text-slate-400 line-through' : 'text-slate-900'}`}>{c.title}</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* ticker */}
-        <div aria-hidden className="relative border-t border-white/10 overflow-hidden py-3">
-          <div className="login-marquee flex w-max whitespace-nowrap text-[11px] font-semibold uppercase tracking-[0.25em] text-white/40">
-            {[...TICKER, ...TICKER].map((t, i) => (
-              <span key={i} className="flex items-center gap-8 pr-8">{t}<span className="w-1 h-1 rounded-full bg-[#2563EB]" /></span>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* sign in — content frame */}
-      <div className="flex-1 lg:flex-none lg:w-[460px] flex items-center justify-center p-6 lg:p-10">
-        <div className="card w-full max-w-sm p-8 shadow-sm">
-          <div className="mb-7">
-            <h2 className="text-2xl font-bold tracking-tight text-slate-900 mb-1">Welcome back</h2>
-            <p className="text-sm text-slate-600">Sign in with your Atyant team account</p>
-          </div>
-          <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
-            <div>
-              <label htmlFor="email" className="label block mb-1">Email</label>
-              <input id="email" type="email" autoComplete="email" placeholder="you@atyant.in" {...register('email')} className="input" />
-              {errors.email && <p className="mt-1 text-xs" style={{ color: 'var(--color-danger)' }}>{errors.email.message}</p>}
-            </div>
-            <div>
-              <label htmlFor="password" className="label block mb-1">Password</label>
-              <div className="relative">
-                <input id="password" type={showPw ? 'text' : 'password'} autoComplete="current-password" placeholder="••••••••" {...register('password')} className="input pr-10" />
-                <button type="button" onClick={() => setShowPw(v => !v)} aria-label={showPw ? 'Hide password' : 'Show password'}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors">
-                  {showPw ? <EyeOff size={15} /> : <Eye size={15} />}
-                </button>
+    <AuthShell className="w-full max-w-[1500px] mx-auto grid lg:grid-cols-12 gap-4 p-4 lg:p-10 content-center">
+      {/* console */}
+      <div className="hidden lg:grid lg:col-span-7 grid-cols-6 gap-4">
+        <section className="login-tile login-rise col-span-6 p-8 xl:p-10">
+          <svg aria-hidden viewBox="0 0 400 400" className="hidden xl:block absolute -right-24 -bottom-28 w-[420px] h-[420px]" fill="none">
+            <circle cx="200" cy="200" r="185" stroke="white" strokeOpacity=".1" strokeDasharray="4 8" />
+            <circle cx="200" cy="200" r="130" stroke="white" strokeOpacity=".14" />
+            <circle cx="200" cy="200" r="75" stroke={BLUE} strokeOpacity=".8" strokeDasharray="2 6" />
+            <g className="animate-spin motion-reduce:animate-none" style={{ transformOrigin: '200px 200px', animationDuration: '30s' }}>
+              <circle cx="330" cy="200" r="7" fill="#16A34A" />
+              <circle cx="200" cy="15" r="6" fill="#D97706" />
+              <circle cx="125" cy="200" r="5" fill="#DC2626" />
+            </g>
+            <circle cx="200" cy="200" r="44" fill={BLUE} fillOpacity=".25" />
+            <circle cx="200" cy="200" r="30" fill={BLUE} />
+          </svg>
+          <div className="relative">
+            <p className={labelCls}>Atyant // OPS console</p>
+            <h1 className={`${authHeadingCls} mt-5 whitespace-nowrap text-5xl xl:text-6xl leading-[1.02]`}>
+              Clock in.<br />Grab tasks.<br />
+              <span className="inline-block -rotate-1 mt-2 px-3 pb-1 rounded-lg" style={{ background: BLUE }}>Ship it.</span>
+            </h1>
+            <div aria-hidden className="mt-8 max-w-md rounded-lg border border-white/10 font-mono text-sm" style={{ background: 'rgba(15,23,42,0.85)' }}>
+              <div className="flex items-center gap-1.5 px-3 py-2 border-b border-white/10">
+                {['#DC2626', '#D97706', '#16A34A'].map(c => <span key={c} className="w-2.5 h-2.5 rounded-full" style={{ background: c }} />)}
+                <span className="ml-2 text-[10px] text-white/30">today.mission</span>
               </div>
-              {errors.password && <p className="mt-1 text-xs" style={{ color: 'var(--color-danger)' }}>{errors.password.message}</p>}
+              <div className="px-3 py-3 text-white/80 h-11">
+                <span style={{ color: '#16A34A' }}>›</span> {typed}<span className="login-caret text-white/60">▍</span>
+              </div>
             </div>
-            <div className="flex justify-end">
-              <a href="/forgot-password" className="text-xs text-[#2563EB] hover:underline">Forgot password?</a>
-            </div>
-            <button type="submit" disabled={isLoading} className="btn btn-primary group w-full !py-2.5 !text-sm !font-semibold">
-              {isLoading && <Loader2 size={14} className="animate-spin" />}
-              {isLoading ? 'Signing in…' : 'Sign in'}
-              {!isLoading && <ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />}
-            </button>
-          </form>
-          <p className="mt-6 text-center text-xs text-slate-400">Access restricted to Atyant team members.</p>
-        </div>
+          </div>
+        </section>
+
+        <section className="login-tile login-rise col-span-2 p-5 flex flex-col justify-between gap-4" style={{ animationDelay: '0.1s' }}>
+          <p className={labelCls}>IST{date && ` · ${date}`}</p>
+          <p className="font-mono font-semibold tabular-nums text-4xl xl:text-5xl leading-none">
+            {hh}:{mm}<span className="text-xl text-white/30">:{ss}</span>
+          </p>
+          <p className="text-xs text-white/50">{greeting}, operator.</p>
+        </section>
+
+        <section className="login-tile login-rise col-span-4 p-5" style={{ animationDelay: '0.2s' }}>
+          <p className={`${labelCls} mb-3`}>Inside OPS</p>
+          <ul className="relative flex flex-wrap gap-2">
+            {MODULES.map(m => (
+              <li key={m} className="px-2.5 py-1.5 rounded-md border border-white/10 text-xs text-white/60 cursor-default transition-colors hover:bg-[#2563EB] hover:border-transparent hover:text-white">{m}</li>
+            ))}
+          </ul>
+        </section>
       </div>
-    </div>
+
+      {/* sign in */}
+      <AuthCard label="Auth required" className="lg:col-span-5">
+        <h2 className={`${authHeadingCls} mb-1 whitespace-nowrap text-[22px] xl:text-[28px]`}>Who goes there?</h2>
+        <p className="text-sm text-white/50 mb-7">Use your Atyant team account</p>
+        <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
+          <div>
+            <label htmlFor="email" className="block text-xs font-medium text-white/60 mb-1.5">Email</label>
+            <input id="email" type="email" autoComplete="email" placeholder="you@atyant.in" {...register('email')} className={inputCls} />
+            {errors.email && <p className="mt-1 text-xs text-red-400">{errors.email.message}</p>}
+          </div>
+          <div>
+            <label htmlFor="password" className="block text-xs font-medium text-white/60 mb-1.5">Password</label>
+            <div className="relative">
+              <input id="password" type={showPw ? 'text' : 'password'} autoComplete="current-password" placeholder="••••••••" {...register('password')} className={`${inputCls} pr-10`} />
+              <button type="button" onClick={() => setShowPw(v => !v)} aria-label={showPw ? 'Hide password' : 'Show password'}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-white/30 hover:text-white/70 transition-colors">
+                {showPw ? <EyeOff size={15} /> : <Eye size={15} />}
+              </button>
+            </div>
+            {errors.password && <p className="mt-1 text-xs text-red-400">{errors.password.message}</p>}
+          </div>
+          <div className="flex justify-end">
+            <a href="/forgot-password" className="text-xs text-blue-400 hover:text-blue-300 transition-colors">Forgot password?</a>
+          </div>
+          <button type="submit" disabled={isLoading}
+            className="btn btn-primary group w-full !py-3 !text-sm !font-semibold !rounded-lg shadow-[0_0_32px_rgba(37,99,235,0.55)] hover:shadow-[0_0_44px_rgba(37,99,235,0.8)]">
+            {isLoading && <Loader2 size={14} className="animate-spin" />}
+            {isLoading ? 'Signing in…' : 'Enter OPS'}
+            {!isLoading && <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" />}
+          </button>
+        </form>
+      </AuthCard>
+    </AuthShell>
   )
 }

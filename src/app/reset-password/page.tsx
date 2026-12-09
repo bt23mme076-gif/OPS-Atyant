@@ -8,6 +8,7 @@ import toast from 'react-hot-toast'
 import { Loader2, Eye, EyeOff, CheckCircle, XCircle } from 'lucide-react'
 import { useResetPasswordMutation } from '@/store/api/authApi'
 import { extractErrorMessage } from '@/lib/utils'
+import { AuthShell, AuthCard, authHeadingCls } from '@/components/auth/AuthShell'
 
 const schema = z.object({
   password: z.string().min(8, 'At least 8 characters'),
@@ -39,7 +40,7 @@ function ResetPasswordForm() {
     return (
       <div className="text-center">
         <XCircle size={40} className="text-red-400 mx-auto mb-4" />
-        <h1 className="text-white text-xl font-semibold mb-2">Invalid link</h1>
+        <h1 className={`${authHeadingCls} text-xl mb-2`}>Invalid link</h1>
         <p className="text-white/40 text-sm">This reset link is missing or malformed.</p>
         <a href="/forgot-password" className="inline-block mt-6 text-sm text-blue-400 hover:text-blue-300 transition-colors">
           Request a new link
@@ -52,7 +53,7 @@ function ResetPasswordForm() {
     return (
       <div className="text-center">
         <CheckCircle size={40} className="text-green-400 mx-auto mb-4" />
-        <h1 className="text-white text-xl font-semibold mb-2">Password updated</h1>
+        <h1 className={`${authHeadingCls} text-xl mb-2`}>Password updated</h1>
         <p className="text-white/40 text-sm">Your password has been reset. You can now sign in.</p>
         <a href="/login" className="inline-block mt-6 text-sm font-semibold text-white py-2.5 px-6 rounded-lg transition-colors" style={{ background: '#2563EB' }}>
           Sign in
@@ -64,7 +65,7 @@ function ResetPasswordForm() {
   return (
     <>
       <div className="mb-8">
-        <h1 className="text-white text-2xl font-semibold mb-1">Set new password</h1>
+        <h1 className={`${authHeadingCls} text-2xl mb-1`}>Set new password</h1>
         <p className="text-white/40 text-sm">Choose a password with at least 8 characters.</p>
       </div>
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
@@ -103,7 +104,7 @@ function ResetPasswordForm() {
         <button
           type="submit"
           disabled={isLoading}
-          className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-semibold text-white transition-colors disabled:opacity-60"
+          className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-semibold text-white transition-colors disabled:opacity-60 shadow-[0_0_32px_rgba(37,99,235,0.55)]"
           style={{ background: '#2563EB' }}>
           {isLoading && <Loader2 size={14} className="animate-spin" />}
           {isLoading ? 'Updating…' : 'Update password'}
@@ -115,12 +116,12 @@ function ResetPasswordForm() {
 
 export default function ResetPasswordPage() {
   return (
-    <div className="min-h-screen flex items-center justify-center p-8" style={{ background: '#0F172A' }}>
-      <div className="w-full max-w-sm">
+    <AuthShell>
+      <AuthCard label="Password reset">
         <Suspense fallback={<div className="text-white/40 text-sm text-center">Loading…</div>}>
           <ResetPasswordForm />
         </Suspense>
-      </div>
-    </div>
+      </AuthCard>
+    </AuthShell>
   )
 }

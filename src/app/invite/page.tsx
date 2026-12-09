@@ -10,6 +10,7 @@ import { useAcceptInviteMutation } from '@/store/api/authApi'
 import { useAppDispatch } from '@/store/hooks'
 import { setCredentials } from '@/store/slices/authSlice'
 import { extractErrorMessage } from '@/lib/utils'
+import { AuthShell, AuthCard, authHeadingCls } from '@/components/auth/AuthShell'
 import { Suspense } from 'react'
 
 const schema = z.object({
@@ -55,7 +56,7 @@ function AcceptInviteForm() {
         <input {...register('confirm')} type="password" className="w-full px-3 py-2 rounded-lg text-sm border border-white/15 text-white placeholder:text-white/25 focus:outline-none focus:border-blue-400 transition-colors" style={{ background: 'rgba(255,255,255,0.05)' }} placeholder="Repeat password" />
         {errors.confirm && <p className="mt-1 text-xs text-red-400">{errors.confirm.message}</p>}
       </div>
-      <button type="submit" disabled={isLoading} className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-semibold text-white transition-colors disabled:opacity-60 mt-2" style={{ background: '#2563EB' }}>
+      <button type="submit" disabled={isLoading} className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-semibold text-white transition-colors disabled:opacity-60 shadow-[0_0_32px_rgba(37,99,235,0.55)] mt-2" style={{ background: '#2563EB' }}>
         {isLoading && <Loader2 size={14} className="animate-spin" />}
         {isLoading ? 'Creating account…' : 'Create account'}
       </button>
@@ -65,25 +66,16 @@ function AcceptInviteForm() {
 
 export default function InvitePage() {
   return (
-    <div className="min-h-screen flex items-center justify-center p-8" style={{ background: '#0F172A' }}>
-      <div className="w-full max-w-sm">
-        <div className="flex items-center gap-2.5 mb-8">
-          <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: '#2563EB' }}>
-            <span className="text-white font-bold text-sm">A</span>
-          </div>
-          <div>
-            <div className="text-white font-bold text-base">Atyant OPS</div>
-            <div className="text-[10px] text-white/40 uppercase tracking-widest">Accept Invite</div>
-          </div>
-        </div>
+    <AuthShell>
+      <AuthCard label="Accept invite">
         <div className="mb-6">
-          <h1 className="text-white text-xl font-semibold mb-1">Set up your account</h1>
+          <h1 className={`${authHeadingCls} text-xl mb-1`}>Set up your account</h1>
           <p className="text-white/40 text-sm">You've been invited to join Atyant OPS</p>
         </div>
         <Suspense fallback={<p className="text-white/40 text-sm">Loading...</p>}>
           <AcceptInviteForm />
         </Suspense>
-      </div>
-    </div>
+      </AuthCard>
+    </AuthShell>
   )
 }
