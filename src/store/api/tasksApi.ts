@@ -8,6 +8,12 @@ export const tasksApi = baseApi.injectEndpoints({
       providesTags: ['Task'],
     }),
 
+    // Archived intern cycles, e.g. ['Phase 1']
+    getTaskCohorts: b.query<string[], void>({
+      query: () => '/tasks/cohorts',
+      providesTags: ['Task'],
+    }),
+
     getMyTasks: b.query<Task[], void>({
       query: () => '/tasks/my',
       providesTags: ['Task'],
@@ -60,6 +66,7 @@ export const tasksApi = baseApi.injectEndpoints({
 export const {
   useGetTasksQuery,
   useGetMyTasksQuery,
+  useGetTaskCohortsQuery,
   useGetTasksLeaderboardQuery,
   useCreateTaskMutation,
   useUpdateTaskMutation,

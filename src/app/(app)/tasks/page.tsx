@@ -23,6 +23,7 @@ import {
 import {
   useGetTasksQuery,
   useGetMyTasksQuery,
+  useGetTaskCohortsQuery,
   useCreateTaskMutation,
   useUpdateTaskMutation,
   useDeleteTaskMutation,
@@ -1301,14 +1302,19 @@ export default function TasksPage() {
   const [priorityFilter, setPriorityFilter] = useState('ALL')
   const [squadFilter, setSquadFilter] = useState('ALL')
   const [statusFilter, setStatusFilter] = useState('ALL')
+  const [cohort, setCohort] = useState('') // '' = current team; else an archived cycle like 'Phase 1'
 
-  const { data: allTasks = [], isLoading, refetch } = useGetTasksQuery()
+  const isSuperAdmin = user?.role === ROLES.SUPER_ADMIN
+  const { data: allTasks = [], isLoading, refetch } = useGetTasksQuery(cohort ? { cohort } : undefined)
   const { data: myTasks = [] } = useGetMyTasksQuery()
+  const { data: cohorts = [] } = useGetTaskCohortsQuery(undefined, { skip: !isSuperAdmin })
   const [updateTask] = useUpdateTaskMutation()
   const [deleteTask] = useDeleteTaskMutation()
   const [sendTaskFollowUp] = useSendTaskFollowUpMutation()
 
   const tasks = (() => {
+    if (cohort) return allTasks
+
     if (view === 'mine' || user?.role === ROLES.INTERN) {
       return myTasks
     }
@@ -1478,6 +1484,23 @@ export default function TasksPage() {
               </button>
             ))}
           </div>
+
+          {isSuperAdmin && cohorts.length > 0 && (
+            <select
+              className="input h-10 text-sm w-full lg:w-48"
+              value={cohort}
+              onChange={e => {
+                setCohort(e.target.value)
+                if (e.target.value && view === 'mine') setView('board')
+              }}
+              aria-label="Intern cycle"
+            >
+              <option value="">Current team</option>
+              {cohorts.map(c => (
+                <option key={c} value={c}>{c} Interns (archive)</option>
+              ))}
+            </select>
+          )}
 
           <div className="relative w-full lg:max-w-xs">
             <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
