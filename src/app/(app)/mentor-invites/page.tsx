@@ -141,6 +141,7 @@ export default function MentorInvitesPage() {
   const tabs: { key: InviteFilter; label: string; count?: number }[] = [
     { key: 'pending', label: 'To invite', count: data?.pending },
     ...(isAdmin ? [{ key: 'review' as const, label: 'Needs review', count: data?.review }] : []),
+    { key: 'accepted', label: 'Accepted', count: data?.accepted },
     { key: 'all', label: 'All' },
   ]
 
@@ -172,7 +173,7 @@ export default function MentorInvitesPage() {
         <Empty title="Couldn't load invites" description="Check that the ops backend can reach the Atyant database." />
       ) : !data || data.invites.length === 0 ? (
         <Empty icon={<UserPlus size={32} />}
-          title={filter === 'pending' ? 'Nothing to invite' : filter === 'review' ? 'Nothing to review' : 'No invites yet'}
+          title={filter === 'pending' ? 'Nothing to invite' : filter === 'review' ? 'Nothing to review' : filter === 'accepted' ? 'No accepted invites yet' : 'No invites yet'}
           description="Invites appear when a student taps Ask on a senior in the Atyant app." />
       ) : (
         <div className="space-y-3">

@@ -27,7 +27,7 @@ export interface MentorInvite {
   reviewedBy: string | null
   reviewedAt: string | null
 }
-export type InviteFilter = 'pending' | 'review' | 'all'
+export type InviteFilter = 'pending' | 'review' | 'accepted' | 'all'
 
 export const HIRE_LEAD_STATUSES = ['new', 'contacted', 'agreement_signed', 'closed'] as const
 export type HireLeadStatus = typeof HIRE_LEAD_STATUSES[number]
@@ -69,7 +69,7 @@ export const opsQueuesApi = baseApi.injectEndpoints({
       query: () => '/atyant/queues/counts',
       providesTags: ['OpsQueue'],
     }),
-    getMentorInvites: b.query<{ pending: number; review: number; invites: MentorInvite[] }, InviteFilter>({
+    getMentorInvites: b.query<{ pending: number; review: number; accepted: number; invites: MentorInvite[] }, InviteFilter>({
       query: (filter) => ({ url: '/atyant/mentor-invites', params: { filter, limit: 200 } }),
       providesTags: ['OpsQueue'],
     }),
