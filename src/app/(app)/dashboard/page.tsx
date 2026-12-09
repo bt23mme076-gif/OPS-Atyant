@@ -79,46 +79,19 @@ export default function DashboardPage() {
   const { data: taskLeaderboard = [] } = useGetTasksLeaderboardQuery()
   const { data: users = [] } = useGetUsersQuery()
 
-  // ── Gamification: people leaderboard (points from completed tasks) ──
-  const allLeaders = useMemo(() => {
-  const map = new Map<string, { id: string; name: string; squad?: string; points: number; done: number }>()
-
-  tasks.forEach((t: Task) => {
-    if (t.status !== 'DONE') return
-
-    const id = t.assignedToId || t.assignedTo?.id || ''
-    if (!id) return
-
-    const cur = map.get(id) ?? {
-      id,
-      name: t.assignedTo?.name ?? 'Teammate',
-      squad: t.assignedTo?.squad ?? t.squad,
-      points: 0,
-      done: 0,
-    }
-
-    cur.points += t.points || 0
-    cur.done += 1
-    map.set(id, cur)
-  })
-
-  return [...map.values()].sort((a, b) => {
-    if (b.points !== a.points) return b.points - a.points
-    return a.name.localeCompare(b.name)
-  })
-}, [tasks])
-
-const leaders = useMemo(() => allLeaders.slice(0, 6), [allLeaders])
+  // ── Gamification: boards use the server leaderboard, which leaves out past interns
+  // and covers every squad (`tasks` is only your own/your squad's for interns/managers) ──
+const leaders = useMemo(() => taskLeaderboard.slice(0, 6), [taskLeaderboard])
   const managerLeaders = useMemo(() => {
   const completedBySquad = new Map<string, { points: number; done: number }>()
 
-  tasks.forEach((t: Task) => {
-    if (t.status !== 'DONE') return
+  taskLeaderboard.forEach((p) => {
+    if (!p.squad) return
 
-    const cur = completedBySquad.get(t.squad) ?? { points: 0, done: 0 }
-    cur.points += 1
-    cur.done += 1
-    completedBySquad.set(t.squad, cur)
+    const cur = completedBySquad.get(p.squad) ?? { points: 0, done: 0 }
+    cur.points += p.done
+    cur.done += p.done
+    completedBySquad.set(p.squad, cur)
   })
 
   return users
@@ -138,7 +111,7 @@ const leaders = useMemo(() => allLeaders.slice(0, 6), [allLeaders])
       if (b.points !== a.points) return b.points - a.points
       return a.name.localeCompare(b.name)
     })
-}, [tasks, users])
+}, [taskLeaderboard, users])
 const myManagerRankData = useMemo(() => {
   if (!user || user.role !== 'MANAGER') return null
 
@@ -158,14 +131,19 @@ const myManagerRankData = useMemo(() => {
     const map = new Map<string, { points: number; done: number; active: number }>()
     tasks.forEach((t: Task) => {
       const cur = map.get(t.squad) ?? { points: 0, done: 0, active: 0 }
-      if (t.status === 'DONE') { cur.points += t.points || 0; cur.done += 1 }
       if (t.status === 'IN_PROGRESS') cur.active += 1
       map.set(t.squad, cur)
+    })
+    taskLeaderboard.forEach((p) => {
+      if (!p.squad) return
+      const cur = map.get(p.squad) ?? { points: 0, done: 0, active: 0 }
+      cur.points += p.points; cur.done += p.done
+      map.set(p.squad, cur)
     })
     return [...map.entries()]
       .map(([squad, v]) => ({ squad, ...v }))
       .sort((a, b) => b.points - a.points)
-  }, [tasks])
+  }, [tasks, taskLeaderboard])
   const topSquadPoints = squads[0]?.points || 1
 
   // ── What each squad is shipping right now ──

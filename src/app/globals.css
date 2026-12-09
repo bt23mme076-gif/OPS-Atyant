@@ -250,3 +250,9 @@ body {
 .btn-danger:hover {
   background: #FEE2E2;
 }
+/* ── Login page motion ───────────────────────────────────────────────────────── */
+@keyframes login-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes login-marquee { to { transform: translateX(-50%); } }
+.login-float { animation: login-float 6s ease-in-out infinite; }
+.login-marquee { animation: login-marquee 40s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .login-float, .login-marquee { animation: none; } }
