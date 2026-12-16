@@ -253,7 +253,7 @@ body {
 /* ── Signed-out pages (login, forgot/reset password, invite) ─────────────────── */
 .auth-serif { font-family: var(--font-auth-serif), Georgia, serif; }
 .auth-hand  { font-family: var(--font-auth-hand), cursive; }
-.auth-deva  { font-family: var(--font-auth-deva), var(--font-auth-serif), serif; }
+.auth-brand { font-family: var(--font-auth-brand), sans-serif; font-weight: 600; }
 .auth-card {
   box-shadow: 0 1px 1px rgba(15,23,42,0.15), 0 12px 24px -6px rgba(15,23,42,0.35), 0 40px 60px -30px rgba(15,23,42,0.5);
   transition: transform 0.25s ease;

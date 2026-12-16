@@ -1,12 +1,14 @@
 'use client'
 import type { ReactNode } from 'react'
-import { Fraunces, Caveat, Noto_Serif_Devanagari } from 'next/font/google'
+import { Fraunces, Caveat, Poppins } from 'next/font/google'
 import { cn } from '@/lib/utils'
 
-// Serif + Devanagari wordmark echo atyant.in; Caveat is for the one handwritten note.
+// Serif headlines echo atyant.in; Caveat is the handwriting.
+// The wordmark is set in Poppins, the lettering of the Atyant logo. Its Devanagari glyphs load too, although
+// next/font's types only list the latin subsets.
 const serif = Fraunces({ subsets: ['latin'], style: ['normal', 'italic'], variable: '--font-auth-serif' })
-const hand = Caveat({ subsets: ['latin'], variable: '--font-auth-hand' })
-const deva = Noto_Serif_Devanagari({ subsets: ['devanagari', 'latin'], weight: '700', variable: '--font-auth-deva' })
+const hand = Caveat({ subsets: ['latin'], weight: ['500', '700'], variable: '--font-auth-hand' })
+const brand = Poppins({ subsets: ['latin'], weight: '600', variable: '--font-auth-brand' })
 
 export const BLUE = '#2563EB' // --color-primary; Tailwind's `primary` is a different (violet) value
 export const authHeadingCls = 'auth-serif font-medium tracking-tight text-slate-900'
@@ -14,11 +16,11 @@ export const authHeadingCls = 'auth-serif font-medium tracking-tight text-slate-
 /** Full-page frame for the signed-out pages: flat blue field, wordmark, footer line. */
 export function AuthShell({ children, className = 'flex items-center justify-center p-6' }: { children: ReactNode; className?: string }) {
   return (
-    <div className={cn(serif.variable, hand.variable, deva.variable, 'min-h-screen flex flex-col text-white')} style={{ background: BLUE }}>
-      <header className="flex items-baseline justify-between px-6 lg:px-12 pt-7">
-        <a href="/login" className="flex items-baseline gap-2">
-          <span className="auth-deva text-[26px] font-bold leading-none">अत्यanT</span>
-          <span className="auth-serif italic text-lg text-white/85">ops</span>
+    <div className={cn(serif.variable, hand.variable, brand.variable, 'min-h-screen flex flex-col text-white')} style={{ background: BLUE }}>
+      <header className="flex items-center justify-between px-6 lg:px-12 pt-7">
+        <a href="/login" aria-label="Atyant OPS" className="flex items-end gap-1.5">
+          <span className="auth-brand text-[30px] leading-none tracking-[-0.01em]">अत्यanT</span>
+          <span className="auth-hand -rotate-6 translate-y-1 text-[30px] font-bold leading-none text-white/90">ops</span>
         </a>
         <span className="text-xs text-white/85">Team members only</span>
       </header>
