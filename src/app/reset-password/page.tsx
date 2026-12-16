@@ -78,7 +78,7 @@ function ResetPasswordForm() {
               {...register('password')}
               className="input pr-10"
             />
-            <button type="button" onClick={() => setShowPw(v => !v)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors">
+            <button type="button" onClick={() => setShowPw(v => !v)} aria-label={showPw ? 'Hide password' : 'Show password'} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 hover:text-slate-900 transition-colors">
               {showPw ? <EyeOff size={14} /> : <Eye size={14} />}
             </button>
           </div>
@@ -93,7 +93,7 @@ function ResetPasswordForm() {
               {...register('confirm')}
               className="input pr-10"
             />
-            <button type="button" onClick={() => setShowConfirm(v => !v)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors">
+            <button type="button" onClick={() => setShowConfirm(v => !v)} aria-label={showConfirm ? 'Hide password' : 'Show password'} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 hover:text-slate-900 transition-colors">
               {showConfirm ? <EyeOff size={14} /> : <Eye size={14} />}
             </button>
           </div>
