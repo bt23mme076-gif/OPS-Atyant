@@ -250,28 +250,19 @@ body {
 .btn-danger:hover {
   background: #FEE2E2;
 }
-/* ── Login page ──────────────────────────────────────────────────────────────── */
-@keyframes login-marquee { to { transform: translateX(-50%); } }
-@keyframes login-blink { 50% { opacity: 0; } }
-@keyframes login-rise { from { opacity: 0; transform: translateY(18px); } }
-.login-marquee { animation: login-marquee 70s linear infinite; }
-.login-caret { animation: login-blink 1s steps(1) infinite; }
-.login-rise { animation: login-rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-.login-outline { color: transparent; -webkit-text-stroke: 1px rgba(255,255,255,0.11); }
-.login-tile {
-  position: relative;
-  overflow: hidden;
-  border-radius: 16px;
-  border: 1px solid rgba(255,255,255,0.1);
-  background: rgba(30,41,59,0.72);
-  backdrop-filter: blur(10px);
+/* ── Signed-out pages (login, forgot/reset password, invite) ─────────────────── */
+.auth-serif { font-family: var(--font-auth-serif), Georgia, serif; }
+.auth-hand  { font-family: var(--font-auth-hand), cursive; }
+.auth-deva  { font-family: var(--font-auth-deva), var(--font-auth-serif), serif; }
+.auth-card {
+  box-shadow: 0 1px 1px rgba(15,23,42,0.15), 0 12px 24px -6px rgba(15,23,42,0.35), 0 40px 60px -30px rgba(15,23,42,0.5);
+  transition: transform 0.25s ease;
 }
-/* cursor spotlight — --x/--y are set per tile from the page's mousemove */
-.login-tile::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(380px circle at var(--x, -999px) var(--y, -999px), rgba(37,99,235,0.3), transparent 60%);
+/* the card sits slightly askew and straightens when you start typing */
+@media (min-width: 1024px) {
+  .auth-card { transform: rotate(-1.5deg); }
+  .auth-card:focus-within { transform: none; }
 }
-@media (prefers-reduced-motion: reduce) { .login-marquee, .login-caret, .login-rise { animation: none; } }
+@keyframes auth-stamp { from { opacity: 0; transform: rotate(-8deg) scale(1.7); } }
+.auth-stamp { transform: rotate(-8deg); animation: auth-stamp 0.25s 0.5s cubic-bezier(0.3, 1.4, 0.6, 1) both; }
+@media (prefers-reduced-motion: reduce) { .auth-card { transition: none; } .auth-stamp { animation: none; } }

@@ -39,10 +39,10 @@ function ResetPasswordForm() {
   if (!token) {
     return (
       <div className="text-center">
-        <XCircle size={40} className="text-red-400 mx-auto mb-4" />
+        <XCircle size={40} className="text-red-600 mx-auto mb-4" />
         <h1 className={`${authHeadingCls} text-xl mb-2`}>Invalid link</h1>
-        <p className="text-white/40 text-sm">This reset link is missing or malformed.</p>
-        <a href="/forgot-password" className="inline-block mt-6 text-sm text-blue-400 hover:text-blue-300 transition-colors">
+        <p className="text-slate-600 text-sm">This reset link is missing or malformed.</p>
+        <a href="/forgot-password" className="inline-block mt-6 text-sm text-[#2563EB] hover:underline">
           Request a new link
         </a>
       </div>
@@ -52,9 +52,9 @@ function ResetPasswordForm() {
   if (done) {
     return (
       <div className="text-center">
-        <CheckCircle size={40} className="text-green-400 mx-auto mb-4" />
+        <CheckCircle size={40} className="text-green-600 mx-auto mb-4" />
         <h1 className={`${authHeadingCls} text-xl mb-2`}>Password updated</h1>
-        <p className="text-white/40 text-sm">Your password has been reset. You can now sign in.</p>
+        <p className="text-slate-600 text-sm">Your password has been reset. You can now sign in.</p>
         <a href="/login" className="inline-block mt-6 text-sm font-semibold text-white py-2.5 px-6 rounded-lg transition-colors" style={{ background: '#2563EB' }}>
           Sign in
         </a>
@@ -66,45 +66,43 @@ function ResetPasswordForm() {
     <>
       <div className="mb-8">
         <h1 className={`${authHeadingCls} text-2xl mb-1`}>Set new password</h1>
-        <p className="text-white/40 text-sm">Choose a password with at least 8 characters.</p>
+        <p className="text-slate-600 text-sm">Choose a password with at least 8 characters.</p>
       </div>
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
         <div>
-          <label className="block text-xs font-medium text-white/60 mb-1">New password</label>
+          <label className="label block mb-1">New password</label>
           <div className="relative">
             <input
               type={showPw ? 'text' : 'password'}
               placeholder="••••••••"
               {...register('password')}
-              className="w-full px-3 py-2 pr-10 rounded-lg text-sm border border-white/15 text-white placeholder:text-white/25 focus:outline-none focus:border-blue-400 transition-colors"
-              style={{ background: 'rgba(255,255,255,0.05)' }}
+              className="input pr-10"
             />
-            <button type="button" onClick={() => setShowPw(v => !v)} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/30 hover:text-white/60 transition-colors">
+            <button type="button" onClick={() => setShowPw(v => !v)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors">
               {showPw ? <EyeOff size={14} /> : <Eye size={14} />}
             </button>
           </div>
-          {errors.password && <p className="mt-1 text-xs text-red-400">{errors.password.message}</p>}
+          {errors.password && <p className="mt-1 text-xs text-red-600">{errors.password.message}</p>}
         </div>
         <div>
-          <label className="block text-xs font-medium text-white/60 mb-1">Confirm password</label>
+          <label className="label block mb-1">Confirm password</label>
           <div className="relative">
             <input
               type={showConfirm ? 'text' : 'password'}
               placeholder="••••••••"
               {...register('confirm')}
-              className="w-full px-3 py-2 pr-10 rounded-lg text-sm border border-white/15 text-white placeholder:text-white/25 focus:outline-none focus:border-blue-400 transition-colors"
-              style={{ background: 'rgba(255,255,255,0.05)' }}
+              className="input pr-10"
             />
-            <button type="button" onClick={() => setShowConfirm(v => !v)} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/30 hover:text-white/60 transition-colors">
+            <button type="button" onClick={() => setShowConfirm(v => !v)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors">
               {showConfirm ? <EyeOff size={14} /> : <Eye size={14} />}
             </button>
           </div>
-          {errors.confirm && <p className="mt-1 text-xs text-red-400">{errors.confirm.message}</p>}
+          {errors.confirm && <p className="mt-1 text-xs text-red-600">{errors.confirm.message}</p>}
         </div>
         <button
           type="submit"
           disabled={isLoading}
-          className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-semibold text-white transition-colors disabled:opacity-60 shadow-[0_0_32px_rgba(37,99,235,0.55)]"
+          className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-semibold text-white transition-colors disabled:opacity-60"
           style={{ background: '#2563EB' }}>
           {isLoading && <Loader2 size={14} className="animate-spin" />}
           {isLoading ? 'Updating…' : 'Update password'}
@@ -118,7 +116,7 @@ export default function ResetPasswordPage() {
   return (
     <AuthShell>
       <AuthCard label="Password reset">
-        <Suspense fallback={<div className="text-white/40 text-sm text-center">Loading…</div>}>
+        <Suspense fallback={<div className="text-slate-600 text-sm text-center">Loading…</div>}>
           <ResetPasswordForm />
         </Suspense>
       </AuthCard>
