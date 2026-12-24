@@ -30,7 +30,7 @@ export const baseQueryWithAuthGuard: BaseQueryFn<string | FetchArgs, unknown, Fe
 export const baseApi = createApi({
   reducerPath: 'api',
   baseQuery: baseQueryWithAuthGuard,
-  tagTypes: ['Auth', 'Mentor', 'Student', 'Session', 'Task', 'User', 'Dashboard', 'Notification', 'LinkedinPost', 'LinkedinLead', 'LinkedinStats','Announcement', 'OpsQueue', 'DailyUpdate', 'Instagram', 'Partner'],
+  tagTypes: ['Auth', 'Mentor', 'Student', 'Session', 'Task', 'User', 'Dashboard', 'Notification', 'LinkedinPost', 'LinkedinLead', 'LinkedinStats','Announcement', 'OpsQueue', 'DailyUpdate', 'Instagram', 'LinkedinPage', 'Partner'],
   keepUnusedDataFor: 60,
   endpoints: () => ({}),
 })

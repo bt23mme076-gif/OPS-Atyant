@@ -3,6 +3,8 @@
 import { useMemo, useState } from "react"
 import React from "react"
 import toast from "react-hot-toast"
+import LinkedinLive from "@/components/LinkedinLive"
+import { Segmented } from "@/components/social"
 import {
   useGetLinkedinStatsQuery,
   useGetLinkedinPostsQuery,
@@ -604,6 +606,7 @@ function ContentCalendar({
 /* ════════════════════════════ MAIN PAGE ════════════════════════════ */
 
 export default function LinkedinPage() {
+  const [view, setView] = useState<"Planner" | "Live numbers">("Planner")
   const [tab, setTab] = useState<"posts" | "leads">("posts")
   const [showCreatePost, setShowCreatePost] = useState(false)
   const postsSectionRef = React.useRef<HTMLDivElement>(null)
@@ -635,8 +638,10 @@ export default function LinkedinPage() {
             Track posts, engagement, and the leads each post generates — post → lead → pipeline.
           </p>
         </div>
+        <div className="shrink-0"><Segmented name="LinkedIn view" options={["Planner", "Live numbers"] as const} value={view} onChange={setView} /></div>
       </div>
 
+      {view === "Live numbers" ? <LinkedinLive /> : (<>
       {/* ─── Row 1: Main stats ─── */}
       {stats && (
         <>
@@ -710,6 +715,7 @@ export default function LinkedinPage() {
       ) : (
         <LeadsTab leads={leads} posts={posts} users={users} userName={userName} postTitle={postTitle} />
       )}
+      </>)}
     </div>
   )
 }
