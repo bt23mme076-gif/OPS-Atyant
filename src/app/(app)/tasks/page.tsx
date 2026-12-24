@@ -301,11 +301,17 @@ const userMatchesSquad = (user: any, selectedSquad: string) => {
   })
 }
 
+// The assigned intern, or a manager of the task's squad, can submit until the task is done.
+function canSubmitWork(user: ReturnType<typeof useCurrentUser>, task: Task) {
+  if (task.status === 'DONE') return false
+  if (user?.role === ROLES.INTERN) return user.id === getTaskAssigneeId(task)
+  return user?.role === ROLES.MANAGER && getSquadKey(user.squad) === getSquadKey(task.squad)
+}
+
 function getSubmission(task?: Task) {
   if (!task) {
     return {
       prLink: '',
-      prLink2: '',
       summary: '',
       feedback: '',
       submittedAt: '',
@@ -314,7 +320,6 @@ function getSubmission(task?: Task) {
 
   return {
     prLink: (task as any)?.submissionPrLink ?? (task as any)?.proofLink ?? '',
-    prLink2: (task as any)?.submissionPrLink2 ?? '',
     summary: (task as any)?.submissionSummary ?? '',
     feedback: (task as any)?.reviewFeedback ?? (task as any)?.feedback ?? '',
     submittedAt: (task as any)?.submittedAt ?? '',
@@ -323,7 +328,7 @@ function getSubmission(task?: Task) {
 
 function hasSubmission(task?: Task) {
   const submission = getSubmission(task)
-  return !!(submission.prLink || submission.prLink2 || submission.summary)
+  return !!(submission.prLink || submission.summary)
 }
 
 async function copyText(value: string, label = 'Copied') {
@@ -357,7 +362,7 @@ function getReviewMeta(task?: Task) {
   }
 
   return {
-    label: 'PR Submitted',
+    label: 'Submitted',
     emoji: '🟡',
     card: 'border-yellow-100 bg-yellow-50/60',
     text: 'text-yellow-700',
@@ -384,7 +389,6 @@ function SubmissionModal({
 
   const [form, setForm] = useState({
     prLink: submission.prLink,
-    prLink2: submission.prLink2,
     summary: submission.summary,
   })
 
@@ -392,8 +396,8 @@ function SubmissionModal({
     setForm(p => ({ ...p, [k]: e.target.value }))
 
   async function submitWork() {
-    if (!form.prLink.trim()) {
-      toast.error('PR Link 1 is required')
+    if (!/^https?:\/\/\S+$/.test(form.prLink.trim())) {
+      toast.error('Add a link to your work, starting with http:// or https://')
       return
     }
 
@@ -406,7 +410,6 @@ function SubmissionModal({
       status: 'REVIEW',
       proofLink: form.prLink.trim(),
       submissionPrLink: form.prLink.trim(),
-      submissionPrLink2: form.prLink2.trim(),
       submissionSummary: form.summary.trim(),
       submittedAt: new Date().toISOString(),
       reviewStatus: 'PR_SUBMITTED',
@@ -414,46 +417,35 @@ function SubmissionModal({
 
     try {
       await update({ id: task.id, data: payload }).unwrap()
-      toast.success('PR request submitted')
+      toast.success('Work submitted for review')
       onSubmitted()
       onClose()
     } catch (error: any) {
-      toast.error(error?.data?.message || 'Failed to submit PR request')
+      toast.error(error?.data?.message || 'Failed to submit work')
     }
   }
 
   return (
-    <Modal open={open} onClose={onClose} title="Send PR Request" size="lg">
+    <Modal open={open} onClose={onClose} title="Submit work" size="lg">
       <div className="space-y-4">
         <div className="rounded-xl border border-blue-100 bg-blue-50/60 px-4 py-3">
           <p className="text-sm font-bold text-blue-700">{task.title}</p>
           <p className="text-xs text-blue-600 mt-1">
-            Submit your GitHub PR links and short summary to send this task for review.
+            Add a link to your work and a short summary to send this task for review.
           </p>
         </div>
 
         <div>
-          <label className="label block mb-1.5 text-xs font-semibold uppercase tracking-wider text-gray-500">
-            GitHub PR Link 1 *
+          <label htmlFor="work-link" className="label block mb-1.5 text-xs font-semibold uppercase tracking-wider text-gray-500">
+            Link to your work *
           </label>
           <input
+            id="work-link"
             className="input"
             value={form.prLink}
             onChange={f('prLink')}
-            placeholder="Paste first GitHub PR link"
+            placeholder="GitHub, Drive, Sheet, post…"
             autoFocus
-          />
-        </div>
-
-        <div>
-          <label className="label block mb-1.5 text-xs font-semibold uppercase tracking-wider text-gray-500">
-            GitHub PR Link 2
-          </label>
-          <input
-            className="input"
-            value={form.prLink2}
-            onChange={f('prLink2')}
-            placeholder="Optional second GitHub PR link"
           />
         </div>
 
@@ -477,7 +469,7 @@ function SubmissionModal({
 
           <Button variant="primary" loading={isLoading} onClick={submitWork}>
             <Send size={14} />
-            Send PR Request
+            Submit work
           </Button>
         </div>
       </div>
@@ -520,22 +512,7 @@ function TaskModal({
   const submission = getSubmission(task)
   const reviewMeta = getReviewMeta(task)
 const canReview = user?.role === ROLES.MANAGER || user?.role === ROLES.SUPER_ADMIN
-const isTechTask = getSquadKey(task?.squad) === 'TECH'
-
-const canSendPR =
-  isEdit &&
-  isTechTask &&
-  (
-    (
-      user?.role === ROLES.INTERN &&
-      user?.id === getTaskAssigneeId(task as Task)
-    ) ||
-    (
-      user?.role === ROLES.MANAGER &&
-      getSquadKey(user?.squad) === 'TECH'
-    )
-  ) &&
-  task?.status !== 'DONE'
+  const canSubmit = !!task && canSubmitWork(user, task)
 
   const f = (k: string) => (e: ChangeEvent<any>) =>
     setForm(p => ({ ...p, [k]: e.target.value }))
@@ -979,56 +956,27 @@ if (selectedUserIsManager && user?.role !== ROLES.SUPER_ADMIN) {
 
               {submission.prLink && (
                 <div className="rounded-lg bg-white border border-purple-100 p-3 mb-3">
-                  <p className="text-[10px] font-bold text-gray-400 uppercase mb-1">PR Link</p>
+                  <p className="text-[10px] font-bold text-gray-400 uppercase mb-1">Link</p>
                   <p className="text-xs text-gray-700 break-all">{submission.prLink}</p>
                   <div className="flex flex-wrap gap-2 mt-2">
                     <Button
                       variant="secondary"
                       size="xs"
-                      onClick={() => copyText(submission.prLink, 'PR link copied')}
+                      onClick={() => copyText(submission.prLink, 'Link copied')}
                     >
                       <Copy size={12} />
-                      Copy PR
+                      Copy link
                     </Button>
 
                     <a href={submission.prLink} target="_blank" rel="noreferrer">
                       <Button variant="secondary" size="xs">
                         <ExternalLink size={12} />
-                        Open PR
+                        Open link
                       </Button>
                     </a>
                   </div>
                 </div>
               )}
-{submission.prLink2 && (
-  <div className="rounded-lg bg-white border border-purple-100 p-3 mb-3">
-    <p className="text-[10px] font-bold text-gray-400 uppercase mb-1">
-      PR Link 2
-    </p>
-
-    <p className="text-xs text-gray-700 break-all">
-      {submission.prLink2}
-    </p>
-
-    <div className="flex flex-wrap gap-2 mt-2">
-      <Button
-        variant="secondary"
-        size="xs"
-        onClick={() => copyText(submission.prLink2, 'PR link copied')}
-      >
-        <Copy size={12} />
-        Copy PR
-      </Button>
-
-      <a href={submission.prLink2} target="_blank" rel="noreferrer">
-        <Button variant="secondary" size="xs">
-          <ExternalLink size={12} />
-          Open PR
-        </Button>
-      </a>
-    </div>
-  </div>
-)}
 
               {submission.summary && (
                 <div className="rounded-lg bg-white border border-purple-100 p-3 mb-3">
@@ -1072,13 +1020,13 @@ if (selectedUserIsManager && user?.role !== ROLES.SUPER_ADMIN) {
           </div>
         )}
 
-        {isEdit && canSendPR && (
+        {canSubmit && (
           <div className="pt-4 border-t border-gray-100">
             <div className="rounded-xl border border-blue-100 bg-blue-50/60 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-  <p className="text-sm font-bold text-blue-700">Ready to send PR?</p>
+  <p className="text-sm font-bold text-blue-700">Ready to submit?</p>
   <p className="text-xs text-blue-600 mt-1">
-    Add your GitHub PR links and short summary to send your PR request.
+    Add a link to your work and a short summary.
   </p>
 </div>
 
@@ -1091,7 +1039,7 @@ if (selectedUserIsManager && user?.role !== ROLES.SUPER_ADMIN) {
   }}
 >
   <Send size={14} />
-  Send PR Request
+  Submit work
 </Button>
             </div>
           </div>
@@ -1144,21 +1092,7 @@ function TaskCard({
   const newTask = isNewTask(task)
   const borderClass = PRIORITY_BORDER[task.priority] ?? 'border-l-gray-300'
   const submitted = hasSubmission(task) || task.status === 'REVIEW'
-  const isTechTask = getSquadKey(task.squad) === 'TECH'
-
-const canSendPR =
-  isTechTask &&
-  (
-    (
-      user?.role === ROLES.INTERN &&
-      user?.id === getTaskAssigneeId(task)
-    ) ||
-    (
-      user?.role === ROLES.MANAGER &&
-      getSquadKey(user?.squad) === 'TECH'
-    )
-  ) &&
-  task.status !== 'DONE'
+  const canSubmit = !!task && canSubmitWork(user, task)
 
   function stopCardClick(e: MouseEvent) {
     e.preventDefault()
@@ -1241,7 +1175,7 @@ const canSendPR =
               onClick={e => e.stopPropagation()}
               onMouseDown={e => e.stopPropagation()}
             >
-              {canSendPR && (
+              {canSubmit && (
                 <button
                   type="button"
                   className="w-full text-left px-3 py-2 text-xs text-purple-600 hover:bg-purple-50 font-semibold"
@@ -1251,7 +1185,7 @@ const canSendPR =
                     setMenuOpen(false)
                   }}
                 >
-                  Send PR Request
+                  Submit work
                 </button>
               )}
 
@@ -1346,12 +1280,12 @@ const canSendPR =
   ) : (
     <>
       <span className="w-2 h-2 rounded-full bg-yellow-500"></span>
-      PR Submitted
+      Submitted
     </>
   )}
 </p>
           <p className="text-[10px] text-purple-500 mt-0.5">
-            Review PR link inside task details
+            Open the task to review it
           </p>
         </div>
       )}
@@ -1590,7 +1524,7 @@ export default function TasksPage() {
               className="input pl-9 h-10 text-sm"
               value={search}
               onChange={e => setSearch(e.target.value)}
-              placeholder="Search task, assignee, squad, PR..."
+              placeholder="Search task, assignee, squad, link..."
             />
           </div>
         </div>
@@ -1733,21 +1667,7 @@ export default function TasksPage() {
                 const due = getDueBadge(task)
                 const submitted = hasSubmission(task) || task.status === 'REVIEW'
                 const submission = getSubmission(task)
-                const isTechTask = getSquadKey(task.squad) === 'TECH'
-
-const canSendPR =
-  isTechTask &&
-  (
-    (
-      user?.role === ROLES.INTERN &&
-      user?.id === getTaskAssigneeId(task)
-    ) ||
-    (
-  user?.role === ROLES.MANAGER &&
-  getSquadKey(user?.squad) === 'TECH'
-)
-  ) &&
-  task.status !== 'DONE'
+  const canSubmit = !!task && canSubmitWork(user, task)
 
                 return (
                   <tr
@@ -1838,7 +1758,7 @@ const canSendPR =
   ) : (
     <>
       <span className="w-2 h-2 rounded-full bg-yellow-500"></span>
-      PR Submitted
+      Submitted
     </>
   )}
 </span>
@@ -1846,11 +1766,11 @@ const canSendPR =
                             <button
                               onClick={e => {
                                 e.stopPropagation()
-                                copyText(submission.prLink, 'PR link copied')
+                                copyText(submission.prLink, 'Link copied')
                               }}
                               className="text-[10px] text-blue-600 hover:underline text-left"
                             >
-                              Copy PR
+                              Copy link
                             </button>
                           )}
                         </div>
@@ -1861,7 +1781,7 @@ const canSendPR =
 
                     <td className="px-6 py-4 text-right">
                       <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-all">
-                        {canSendPR && (
+                        {canSubmit && (
                           <Button
                             variant="ghost"
                             size="xs"
@@ -1871,7 +1791,7 @@ const canSendPR =
                             }}
                             className="text-purple-600 hover:bg-purple-50"
                           >
-                             Send PR
+                             Submit work
                           </Button>
                         )}
 
