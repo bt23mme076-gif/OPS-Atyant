@@ -119,10 +119,10 @@ export function Segmented<T extends string>({ name, options, value, onChange }: 
   )
 }
 
-const DAY_MS = 86400_000
+export const DAY_MS = 86400_000
 // Days since 1970 in India time, and the Monday that starts that day's week (1 Jan 1970 was a Thursday).
-const istDayNumber = (ms: number) => Math.floor((ms + 5.5 * 3600_000) / DAY_MS)
-const weekStart = (day: number) => day - ((day + 3) % 7)
+export const istDayNumber = (ms: number) => Math.floor((ms + 5.5 * 3600_000) / DAY_MS)
+export const weekStart = (day: number) => day - ((day + 3) % 7)
 
 // Founder-only form for the follower goal, its date and the weekly posting target.
 function TargetsForm({ goals, onSave, onDone }: { goals: SocialGoals; onSave: (goals: SocialGoals) => Promise<unknown>; onDone: () => void }) {
