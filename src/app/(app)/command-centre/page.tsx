@@ -97,6 +97,10 @@ function InviteModal({ open, onClose }: { open: boolean; onClose: () => void }) 
   const [email, setEmail] = useState('')
   const [role, setRole]   = useState('INTERN')
   const [squad, setSquad] = useState('')
+  const currentUser = useCurrentUser()
+  const isAdmin = currentUser?.role === 'SUPER_ADMIN'
+  // Managers' interns always join the manager's own squad (set by the backend)
+  const joinSquad = isAdmin ? squad : currentUser?.squad
 
   function reset() { setEmail(''); setRole('INTERN'); setSquad('') }
 
@@ -128,15 +132,17 @@ function InviteModal({ open, onClose }: { open: boolean; onClose: () => void }) 
           <label className="label block mb-1.5">Role</label>
           <select className="input" value={role} onChange={e => { setRole(e.target.value); setSquad('') }}>
             {[
-              ['SUPER_ADMIN', 'Super Admin — full access'],
-              ['MANAGER',     'Manager — manage interns & tasks'],
+              ...(isAdmin ? [
+                ['SUPER_ADMIN', 'Super Admin — full access'],
+                ['MANAGER',     'Manager — manage interns & tasks'],
+              ] : []),
               ['INTERN',      'Intern — standard access'],
             ].map(([v, l]) => <option key={v} value={v}>{l}</option>)}
           </select>
         </div>
 
-        {/* Squad — only relevant for interns */}
-        {role === 'INTERN' && (
+        {/* Squad — only relevant for interns, only admins choose it */}
+        {isAdmin && role === 'INTERN' && (
           <div>
             <label className="label block mb-1.5">
               Squad <span className="text-gray-400 font-normal">(sub-team)</span>
@@ -169,8 +175,8 @@ function InviteModal({ open, onClose }: { open: boolean; onClose: () => void }) 
         <div className="bg-blue-50 border border-blue-100 rounded-lg px-3 py-2.5">
           <p className="text-xs text-blue-700">
             An invite link valid for <strong>7 days</strong> will be sent to this email.
-            {role === 'INTERN' && squad && (
-              <> They'll be added to the <strong>{SQUADS.find(s => s.id === squad)?.label}</strong> squad.</>
+            {role === 'INTERN' && joinSquad && (
+              <> They'll be added to the <strong>{SQUADS.find(s => s.id === joinSquad)?.label}</strong> squad.</>
             )}
           </p>
         </div>
