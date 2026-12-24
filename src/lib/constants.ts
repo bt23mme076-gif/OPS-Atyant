@@ -123,6 +123,7 @@ export const NAV_ITEMS: { section: string; items: NavItem[] }[] = [
   {
     section: 'Internal Ops', items: [
       { href: '/tasks', label: 'Tasks', icon: 'CheckSquare', roles: [ROLES.SUPER_ADMIN, ROLES.MANAGER, ROLES.INTERN] },
+      { href: '/daily-update', label: 'Daily Update', icon: 'TrendingUp', roles: [ROLES.SUPER_ADMIN, ROLES.MANAGER, ROLES.INTERN] },
       { href: '/outreach', label: 'Outreach', icon: 'Target', roles: [ROLES.SUPER_ADMIN, ROLES.MANAGER] },
       { href: '/content', label: 'Content', icon: 'PenTool', roles: [ROLES.SUPER_ADMIN, ROLES.MANAGER] },
     ]

@@ -23,6 +23,7 @@ import {
   UserPlus,
   Hourglass,
   Briefcase,
+  TrendingUp,
 } from 'lucide-react'
 import { cn, getInitials } from '@/lib/utils'
 import { useAppDispatch, useCurrentUser } from '@/store/hooks'
@@ -49,6 +50,7 @@ const ICON_MAP: Record<string, React.ComponentType<{ size?: number; className?: 
   UserPlus,
   Hourglass,
   Briefcase,
+  TrendingUp,
 }
 
 interface SidebarProps {
