@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { useIsAuthenticated } from '@/store/hooks'
 import { Sidebar } from '@/components/layout/Sidebar'
+import { InstallButton } from '@/components/InstallButton'
 import { Spinner } from '@/components/ui'
 import { useGetMeQuery } from '@/store/api/authApi'
 import { useAppDispatch } from '@/store/hooks'
@@ -69,13 +70,16 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <div className="text-white font-bold text-sm tracking-tight">Atyant</div>
           <div className="text-[10px] text-white/40 uppercase tracking-widest">OPS — Internal</div>
         </div>
-        <button
-          onClick={() => setSidebarOpen(true)}
-          className="text-white/70 hover:text-white p-1 rounded-md hover:bg-white/10 transition-colors"
-          aria-label="Open menu"
-        >
-          <Menu size={22} />
-        </button>
+        <div className="flex items-center gap-2">
+          <InstallButton />
+          <button
+            onClick={() => setSidebarOpen(true)}
+            className="text-white/70 hover:text-white p-1 rounded-md hover:bg-white/10 transition-colors"
+            aria-label="Open menu"
+          >
+            <Menu size={22} />
+          </button>
+        </div>
       </div>
 
       {/* Sidebar overlay for mobile */}

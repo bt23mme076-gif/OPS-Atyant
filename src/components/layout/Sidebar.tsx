@@ -34,6 +34,7 @@ import { useLogoutMutation } from '@/store/api/authApi'
 import { useGetNotificationsQuery, useUnsubscribePushMutation } from '@/store/api/dashboardApi'
 import { useGetQueueCountsQuery, type QueueCounts } from '@/store/api/opsQueuesApi'
 import { NAV_ITEMS } from '@/lib/constants'
+import { InstallButton } from '@/components/InstallButton'
 import { getPushSubscription } from '@/lib/push'
 
 const ICON_MAP: Record<string, React.ComponentType<{ size?: number; className?: string }>> = {
@@ -192,6 +193,9 @@ export function Sidebar({ onNavigate }: SidebarProps) {
           )
         })}
       </nav>
+
+      {/* Phones have this button in the top bar */}
+      <InstallButton className="mx-3 mb-3 hidden md:flex" />
 
       <div className="border-t border-white/10 p-3">
         <div className="flex items-center gap-2.5 px-2 py-1.5 rounded-md hover:bg-white/8 cursor-pointer group">
