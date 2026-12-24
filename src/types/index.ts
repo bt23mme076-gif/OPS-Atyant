@@ -146,6 +146,11 @@ export interface Task {
   reviewFeedback?: string | null
   reviewedAt?: string | null
 
+  // College or startup this task is about, and the Drive/Sheet links needed to do it
+  partnerId?: string | null
+  partner?: { id: string; name: string; type: string } | null
+  resourceLinks?: string[]
+
   points: number
   createdAt: string
   updatedAt: string

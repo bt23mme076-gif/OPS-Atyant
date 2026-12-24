@@ -14,6 +14,8 @@ import {
   useGetInstagramMessagesQuery,
   useGetInstagramOverviewQuery,
   useGetInstagramPostsQuery,
+  useSetInstagramGoalsMutation,
+  type InstagramGoals,
   type InstagramPost,
 } from '@/store/api/instagramApi'
 
@@ -405,11 +407,60 @@ const DAY_MS = 86400_000
 const istDayNumber = (ms: number) => Math.floor((ms + 5.5 * 3600_000) / DAY_MS)
 const weekStart = (day: number) => day - ((day + 3) % 7)
 
-function Targets({ followers, netPerDay, goals, posts }: {
+// Founder-only form for the follower goal, its date and the weekly posting target.
+function TargetsForm({ goals, onDone }: { goals: InstagramGoals; onDone: () => void }) {
+  const [save, { isLoading }] = useSetInstagramGoalsMutation()
+  const [form, setForm] = useState({ followers: String(goals.followers ?? ''), by: goals.by ?? '', postsPerWeek: String(goals.postsPerWeek) })
+  const [error, setError] = useState('')
+  const set = (k: string) => (e: React.ChangeEvent<HTMLInputElement>) => setForm((f) => ({ ...f, [k]: e.target.value }))
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault()
+    const followers = form.followers === '' ? null : Number(form.followers)
+    const postsPerWeek = Number(form.postsPerWeek)
+    if ((followers !== null && !(Number.isInteger(followers) && followers > 0)) || !(Number.isInteger(postsPerWeek) && postsPerWeek >= 1 && postsPerWeek <= 50)) {
+      return setError('Use whole numbers: a follower goal above 0, and 1 to 50 posts a week.')
+    }
+    try {
+      await save({ followers, by: form.by || null, postsPerWeek }).unwrap()
+      onDone()
+    } catch {
+      setError('Could not save the targets. Try again.')
+    }
+  }
+
+  return (
+    <form onSubmit={submit} className="mb-5 grid gap-3 rounded-lg bg-gray-50 p-4 sm:grid-cols-4 sm:items-end">
+      <div>
+        <label className="label mb-1 block" htmlFor="goal-followers">Follower goal</label>
+        <input id="goal-followers" className="input" inputMode="numeric" value={form.followers} onChange={set('followers')} placeholder="e.g. 1000" />
+      </div>
+      <div>
+        <label className="label mb-1 block" htmlFor="goal-by">Reach it by</label>
+        <input id="goal-by" type="date" className="input" value={form.by} onChange={set('by')} />
+      </div>
+      <div>
+        <label className="label mb-1 block" htmlFor="goal-posts">Posts each week</label>
+        <input id="goal-posts" className="input" inputMode="numeric" value={form.postsPerWeek} onChange={set('postsPerWeek')} />
+      </div>
+      <div className="flex gap-2">
+        <button type="submit" disabled={isLoading} className="rounded-md bg-primary-600 px-3 py-2 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-60">
+          {isLoading ? 'Saving…' : 'Save'}
+        </button>
+        <button type="button" onClick={onDone} className="rounded-md border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">Cancel</button>
+      </div>
+      {error && <p role="alert" className="text-sm text-red-700 sm:col-span-4">{error}</p>}
+    </form>
+  )
+}
+
+function Targets({ followers, netPerDay, goals, posts, canEdit }: {
   followers: number; netPerDay: number | null
-  goals: { followers: number | null; by: string | null; postsPerWeek: number }
+  goals: InstagramGoals
   posts: InstagramPost[]
+  canEdit: boolean
 }) {
+  const [editing, setEditing] = useState(false)
   const today = istDayNumber(Date.now())
   const counts = new Map<number, number>()
   for (const p of posts) {
@@ -432,13 +483,16 @@ function Targets({ followers, netPerDay, goals, posts }: {
   const left = goals.followers ? goals.followers - followers : null
   const daysLeft = goals.by ? istDayNumber(+new Date(`${goals.by}T00:00:00+05:30`)) - today : null
   return (
-    <Section title="Targets">
+    <Section title="Targets" hint={canEdit && !editing && (
+      <button onClick={() => setEditing(true)} className="font-semibold text-primary-700 underline hover:text-primary-600">Edit targets</button>
+    )}>
+      {editing && <TargetsForm goals={goals} onDone={() => setEditing(false)} />}
       <div className="grid gap-6 md:grid-cols-2">
         <div>
           <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">Follower goal</h3>
           {!goals.followers ? (
             <p className="text-sm text-gray-500">
-              No follower goal set. Add <code>INSTAGRAM_FOLLOWER_GOAL</code> and <code>INSTAGRAM_GOAL_DATE</code> to the server&apos;s <code>.env</code> and restart the backend.
+              No follower goal set. {canEdit ? 'Use Edit targets to set one.' : 'A founder can set one here.'}
             </p>
           ) : (
             <>
@@ -591,7 +645,7 @@ export default function InstagramPage() {
         )}
 
           <Funnel reach={last28Days?.reach} visits={last28Days?.profile_views} follows={followed} taps={last28Days?.profile_links_taps} />
-          <Targets followers={profile.followers_count} goals={goals} posts={posts.data ?? []}
+          <Targets followers={profile.followers_count} goals={goals} posts={posts.data ?? []} canEdit={user?.role === 'SUPER_ADMIN'}
             netPerDay={followed != null && unfollowed != null ? (followed - unfollowed) / 28 : null} />
 
         <Section title="Daily trend"

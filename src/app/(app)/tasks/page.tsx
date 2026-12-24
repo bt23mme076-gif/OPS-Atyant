@@ -30,6 +30,7 @@ import {
   useSendTaskFollowUpMutation,
 } from '@/store/api/tasksApi'
 import { useGetUsersQuery } from '@/store/api/usersApi'
+import { useGetPartnersQuery } from '@/store/api/partnersApi'
 import { useCurrentUser } from '@/store/hooks'
 import { Button, Modal, Spinner, Empty } from '@/components/ui'
 import { formatDue, cn } from '@/lib/utils'
@@ -496,6 +497,7 @@ function TaskModal({
   const [update, { isLoading: updating }] = useUpdateTaskMutation()
   const { data: users = [] } = useGetUsersQuery()
   const { data: allTasks = [], refetch } = useGetTasksQuery()
+  const { data: partners = [] } = useGetPartnersQuery()
 
   const [form, setForm] = useState({
     title: task?.title ?? '',
@@ -506,6 +508,8 @@ function TaskModal({
     dueDate: task?.dueDate ? new Date(task.dueDate).toISOString().slice(0, 16) : '',
     proofLink: (task as any)?.proofLink ?? '',
     feedback: (task as any)?.feedback ?? '',
+    partnerId: task?.partnerId ?? '',
+    resourceLinks: (task?.resourceLinks ?? []).join('\n'),
   })
 
   const submission = getSubmission(task)
@@ -622,7 +626,15 @@ if (selectedUserIsManager && user?.role !== ROLES.SUPER_ADMIN) {
   return
 }
 
+    const resourceLinks = form.resourceLinks.split('\n').map((l) => l.trim()).filter(Boolean)
+    if (resourceLinks.some((l) => !/^https?:\/\/\S+$/.test(l))) {
+      toast.error('Each resource link must start with http:// or https://')
+      return
+    }
+
     const payload = {
+      partnerId: form.partnerId || null,
+      resourceLinks,
       title: form.title.trim(),
       description: form.description?.trim() || '',
       priority: form.priority,
@@ -732,6 +744,40 @@ if (selectedUserIsManager && user?.role !== ROLES.SUPER_ADMIN) {
             placeholder="Optional details or context"
             disabled={user?.role === ROLES.INTERN}
           />
+        </div>
+
+        <div className="space-y-4">
+          <div>
+            <label htmlFor="task-partner" className="label block mb-1.5 text-xs font-semibold uppercase tracking-wider text-gray-500">
+              College or startup
+            </label>
+            <select
+              id="task-partner"
+              className="input"
+              value={form.partnerId}
+              onChange={f('partnerId')}
+              disabled={user?.role === ROLES.INTERN}
+            >
+              <option value="">Not linked</option>
+              {partners.map((p) => (
+                <option key={p.id} value={p.id}>{p.name} ({p.type})</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="task-links" className="label block mb-1.5 text-xs font-semibold uppercase tracking-wider text-gray-500">
+              Resource links
+            </label>
+            <textarea
+              id="task-links"
+              className="input resize-none"
+              rows={2}
+              value={form.resourceLinks}
+              onChange={f('resourceLinks')}
+              placeholder="One per line: Drive folder, Sheet, deck"
+              disabled={user?.role === ROLES.INTERN}
+            />
+          </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1062,6 +1108,15 @@ if (selectedUserIsManager && user?.role !== ROLES.SUPER_ADMIN) {
   )
 }
 
+// Short name for a resource link: the site it points to.
+function linkLabel(link: string) {
+  try {
+    return new URL(link).hostname.replace(/^www\./, '')
+  } catch {
+    return link
+  }
+}
+
 function TaskCard({
   task,
   onEdit,
@@ -1251,6 +1306,28 @@ const canSendPR =
         <p className="text-xs text-gray-500 line-clamp-2 mb-3">
           {(task as any).description}
         </p>
+      )}
+
+      {(task.partner || !!task.resourceLinks?.length) && (
+        <div className="mb-3 flex flex-wrap items-center gap-1.5 text-[11px]">
+          {task.partner && (
+            <span className="max-w-full truncate rounded-full bg-primary-50 px-2 py-0.5 font-medium text-primary-700">
+              {task.partner.name}
+            </span>
+          )}
+          {task.resourceLinks?.map((link) => (
+            <a
+              key={link}
+              href={link}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              className="max-w-full truncate rounded-full border border-gray-200 px-2 py-0.5 text-gray-700 underline hover:bg-gray-50"
+            >
+              {linkLabel(link)}
+            </a>
+          ))}
+        </div>
       )}
 
       {submitted && (

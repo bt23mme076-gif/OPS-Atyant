@@ -111,13 +111,14 @@ export const NAV_ITEMS: { section: string; items: NavItem[] }[] = [
       { href: '/sessions', label: 'Sessions', icon: 'Video', roles: [ROLES.SUPER_ADMIN, ROLES.MANAGER] },
       { href: '/journeys', label: 'Student Journeys', icon: 'Route', roles: [ROLES.SUPER_ADMIN, ROLES.MANAGER] },
       { href: '/mentor-invites', label: 'Mentor Invites', icon: 'UserPlus', roles: [ROLES.SUPER_ADMIN, ROLES.MANAGER, ROLES.INTERN], count: 'invites' },
+      { href: '/partners', label: 'Partners', icon: 'Building2', roles: [ROLES.SUPER_ADMIN, ROLES.MANAGER, ROLES.INTERN] },
       { href: '/session-requests', label: 'Session Requests', icon: 'Hourglass', roles: [ROLES.SUPER_ADMIN, ROLES.MANAGER], count: 'sessionRequests' },
     ]
   },
   {
     section: 'Growth', items: [
       { href: '/linkedin', label: 'LinkedIn', icon: 'Linkedin', roles: [ROLES.SUPER_ADMIN, ROLES.MANAGER, ROLES.INTERN] },
-      { href: '/instagram', label: 'Instagram', icon: 'Instagram', roles: [ROLES.SUPER_ADMIN, ROLES.MANAGER] },
+      { href: '/instagram', label: 'Instagram', icon: 'Instagram', roles: [ROLES.SUPER_ADMIN, ROLES.MANAGER, ROLES.INTERN] },
       { href: '/hire-leads', label: 'Hire Leads', icon: 'Briefcase', roles: [ROLES.SUPER_ADMIN, ROLES.MANAGER], count: 'hireLeads' },
     ]
   },

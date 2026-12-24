@@ -1,5 +1,8 @@
 import { baseApi } from './baseApi'
 
+// Targets a founder sets on the Instagram page; `by` is YYYY-MM-DD
+export type InstagramGoals = { followers: number | null; by: string | null; postsPerWeek: number }
+
 export type InstagramOverview =
   | { connected: false }
   | {
@@ -15,8 +18,7 @@ export type InstagramOverview =
       // null when Instagram has no insights for the account yet
       last28Days: Partial<Record<'reach' | 'views' | 'profile_views' | 'accounts_engaged' | 'total_interactions' | 'profile_links_taps', number>> | null
       history: { day: string; followers: number; reach: number | null; views: number | null }[]
-      // Targets set on the server; `by` is YYYY-MM-DD
-      goals: { followers: number | null; by: string | null; postsPerWeek: number }
+      goals: InstagramGoals
     }
 
 export type InstagramPost = {
@@ -84,6 +86,10 @@ export const instagramApi = baseApi.injectEndpoints({
       query: () => '/instagram/messages',
       providesTags: ['Instagram'],
     }),
+    setInstagramGoals: builder.mutation<InstagramGoals, InstagramGoals>({
+      query: (body) => ({ url: '/instagram/goals', method: 'PATCH', body }),
+      invalidatesTags: ['Instagram'],
+    }),
   }),
 })
 
@@ -93,4 +99,5 @@ export const {
   useGetInstagramAudienceQuery,
   useGetInstagramCommentsQuery,
   useGetInstagramMessagesQuery,
+  useSetInstagramGoalsMutation,
 } = instagramApi
