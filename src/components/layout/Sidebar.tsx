@@ -31,9 +31,10 @@ import { cn, getInitials } from '@/lib/utils'
 import { useAppDispatch, useCurrentUser } from '@/store/hooks'
 import { clearCredentials } from '@/store/slices/authSlice'
 import { useLogoutMutation } from '@/store/api/authApi'
-import { useGetNotificationsQuery } from '@/store/api/dashboardApi'
+import { useGetNotificationsQuery, useUnsubscribePushMutation } from '@/store/api/dashboardApi'
 import { useGetQueueCountsQuery, type QueueCounts } from '@/store/api/opsQueuesApi'
 import { NAV_ITEMS } from '@/lib/constants'
+import { getPushSubscription } from '@/lib/push'
 
 const ICON_MAP: Record<string, React.ComponentType<{ size?: number; className?: string }>> = {
   LayoutDashboard,
@@ -66,6 +67,7 @@ export function Sidebar({ onNavigate }: SidebarProps) {
   const dispatch = useAppDispatch()
   const user = useCurrentUser()
   const [logoutApi] = useLogoutMutation()
+  const [unsubscribePush] = useUnsubscribePushMutation()
   const { data: notifications = [] } = useGetNotificationsQuery({ isRead: false, limit: 50 })
   // Work waiting in the hand-worked queues; refreshed every 2 minutes and after any change there.
   const { data: queueCounts = {} as QueueCounts } = useGetQueueCountsQuery(undefined, { skip: !user, pollingInterval: 120_000 })
@@ -75,6 +77,15 @@ export function Sidebar({ onNavigate }: SidebarProps) {
   const isNotificationsActive = pathname.startsWith('/notifications')
 
   async function handleLogout() {
+    // Before logout, while the session can still delete it: no alerts on a signed-out phone.
+    try {
+      const sub = await getPushSubscription()
+      if (sub) {
+        await sub.unsubscribe()
+        await unsubscribePush(sub.endpoint).unwrap()
+      }
+    } catch {}
+
     try {
       await logoutApi().unwrap()
     } catch {}

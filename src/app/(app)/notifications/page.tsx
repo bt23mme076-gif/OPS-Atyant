@@ -15,6 +15,7 @@ import {
   useMarkNotificationReadMutation,
 } from '@/store/api/dashboardApi'
 import { Button, Spinner, Empty } from '@/components/ui'
+import { PushToggle } from '@/components/PushToggle'
 import { formatRelative, cn } from '@/lib/utils'
 
 function getNotificationMeta(title: string, message: string) {
@@ -90,12 +91,15 @@ export default function NotificationsPage() {
           </div>
         </div>
 
-        {unread.length > 0 && (
-          <Button variant="secondary" size="sm" onClick={() => markAllRead()}>
-            <CheckCheck size={14} />
-            Mark all read
-          </Button>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          <PushToggle />
+          {unread.length > 0 && (
+            <Button variant="secondary" size="sm" onClick={() => markAllRead()}>
+              <CheckCheck size={14} />
+              Mark all read
+            </Button>
+          )}
+        </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">

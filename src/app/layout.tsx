@@ -11,6 +11,7 @@ export const metadata: Metadata = {
   title: { default: 'Atyant OPS', template: '%s — Atyant OPS' },
   description: 'Internal operations dashboard for the Atyant team.',
   robots: { index: false, follow: false },
+  appleWebApp: { capable: true, title: 'Atyant OPS' },
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

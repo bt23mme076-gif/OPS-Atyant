@@ -19,6 +19,15 @@ export const dashboardApi = baseApi.injectEndpoints({
       query: () => ({ url: '/notifications/read-all', method: 'PATCH' }),
       invalidatesTags: ['Notification'],
     }),
+    getPushKey: b.query<{ key: string | null }, void>({
+      query: () => '/notifications/push/key',
+    }),
+    subscribePush: b.mutation<void, { endpoint: string; p256dh: string; auth: string }>({
+      query: (body) => ({ url: '/notifications/push', method: 'POST', body }),
+    }),
+    unsubscribePush: b.mutation<void, string>({
+      query: (endpoint) => ({ url: '/notifications/push', method: 'DELETE', body: { endpoint } }),
+    }),
   }),
   overrideExisting: false,
 })
@@ -26,4 +35,5 @@ export const dashboardApi = baseApi.injectEndpoints({
 export const {
   useGetDashboardQuery, useGetNotificationsQuery,
   useMarkNotificationReadMutation, useMarkAllNotificationsReadMutation,
+  useGetPushKeyQuery, useSubscribePushMutation, useUnsubscribePushMutation,
 } = dashboardApi
