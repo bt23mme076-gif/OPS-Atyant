@@ -26,7 +26,7 @@ function PointTooltip({ active, payload }: { active?: boolean; payload?: { paylo
       <p className="text-gray-600">
         {p.hours === null ? 'No update logged' : `${p.hours} h worked`} · {p.tasksDone} task{p.tasksDone === 1 ? '' : 's'} done
       </p>
-      {p.summary && <p className="mt-1 whitespace-pre-wrap text-gray-500">{p.summary}</p>}
+      {p.summary && <p className="mt-1 whitespace-pre-wrap break-words text-gray-500">{p.summary}</p>}
     </div>
   )
 }

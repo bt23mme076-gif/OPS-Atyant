@@ -169,7 +169,7 @@ export default function InstagramPage() {
             <ul className="divide-y divide-gray-100">
               {rows.map((c) => (
                 <li key={c.id} className="py-2.5 text-sm">
-                  <p className="text-gray-900"><span className="font-semibold">@{c.username}</span> {c.text}</p>
+                  <p className="break-words text-gray-900"><span className="font-semibold">@{c.username}</span> {c.text}</p>
                   <p className="mt-0.5 text-xs text-gray-500">
                     {shortDate(c.timestamp)} · on{' '}
                     <a href={c.permalink} target="_blank" rel="noreferrer" className="hover:underline">{c.post || 'a post'}</a>
@@ -189,7 +189,7 @@ export default function InstagramPage() {
                 {rows.map((m) => (
                   <li key={m.id} className="py-2.5 text-sm">
                     <p className="font-semibold text-gray-900">@{m.with}</p>
-                    <p className="text-gray-600">{m.lastFromUs ? 'You: ' : ''}{m.lastMessage || '(attachment)'}</p>
+                    <p className="break-words text-gray-600">{m.lastFromUs ? 'You: ' : ''}{m.lastMessage || '(no text, open Instagram to view)'}</p>
                     <p className="mt-0.5 text-xs text-gray-500">{shortDate(m.updatedTime)}</p>
                   </li>
                 ))}
