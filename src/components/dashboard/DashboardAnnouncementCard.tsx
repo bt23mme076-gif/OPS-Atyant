@@ -51,7 +51,7 @@ export function DashboardAnnouncementCard() {
             {announcement.title}
           </h2>
 
-          <p className="mt-1 text-sm text-gray-600">
+          <p className="mt-1 whitespace-pre-wrap break-words text-sm text-gray-600">
             {announcement.message}
           </p>
         </div>

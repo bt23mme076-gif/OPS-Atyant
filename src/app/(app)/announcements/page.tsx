@@ -159,7 +159,7 @@ export default function AnnouncementsPage() {
             </div>
 
             <h3 className="font-bold text-gray-900">{item.title}</h3>
-            <p className="mt-1 text-sm text-gray-600">{item.message}</p>
+            <p className="mt-1 whitespace-pre-wrap break-words text-sm text-gray-600">{item.message}</p>
           </div>
         ))}
       </div>
