@@ -101,7 +101,7 @@ function UpdateForm({ today }: { today?: DailyPoint }) {
           id="daily-summary"
           value={summary}
           onChange={(e) => setSummary(e.target.value)}
-          placeholder="What you worked on, what you finished, anything blocking you"
+          placeholder="In 20 to 30 words: what you worked on, what you finished, anything blocking you"
           rows={4}
           maxLength={2000}
           className="input"
