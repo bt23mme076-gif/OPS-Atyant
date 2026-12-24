@@ -117,6 +117,7 @@ export const NAV_ITEMS: { section: string; items: NavItem[] }[] = [
   {
     section: 'Growth', items: [
       { href: '/linkedin', label: 'LinkedIn', icon: 'Linkedin', roles: [ROLES.SUPER_ADMIN, ROLES.MANAGER, ROLES.INTERN] },
+      { href: '/instagram', label: 'Instagram', icon: 'Instagram', roles: [ROLES.SUPER_ADMIN, ROLES.MANAGER] },
       { href: '/hire-leads', label: 'Hire Leads', icon: 'Briefcase', roles: [ROLES.SUPER_ADMIN, ROLES.MANAGER], count: 'hireLeads' },
     ]
   },
