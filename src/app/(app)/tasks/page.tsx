@@ -52,6 +52,10 @@ const COLUMNS = TASK_STATUSES.map(s => ({
   bgColor: s.color === '#6B7280' ? '#F3F4F6' : `${s.color}10`,
 }))
 
+// Interns stop at review; only a manager or founder marks a task done (the backend enforces it).
+const statusesFor = (role: string | undefined, current: TaskStatus) =>
+  TASK_STATUSES.filter(s => s.key !== 'DONE' || role !== ROLES.INTERN || current === 'DONE')
+
 function isNewTask(task: Task) {
   const createdAt = (task as any)?.createdAt
   if (!createdAt) return false
@@ -507,7 +511,8 @@ function TaskModal({
     assignedToId: (task as any)?.assignedToId ?? (task as any)?.assignedTo?.id ?? '',
     dueDate: task?.dueDate ? new Date(task.dueDate).toISOString().slice(0, 16) : '',
     proofLink: (task as any)?.proofLink ?? '',
-    feedback: (task as any)?.feedback ?? '',
+    // task.feedback is the raw stored JSON; the reviewer's comment is reviewFeedback
+    feedback: task?.reviewFeedback ?? '',
     partnerId: task?.partnerId ?? '',
     resourceLinks: (task?.resourceLinks ?? []).join('\n'),
   })
@@ -1250,7 +1255,7 @@ const canSendPR =
                 </button>
               )}
 
-              {TASK_STATUSES.filter(s => s.key !== task.status).map(s => (
+              {statusesFor(user?.role, task.status).filter(s => s.key !== task.status).map(s => (
                 <button
                   key={s.key}
                   type="button"
@@ -1813,7 +1818,7 @@ const canSendPR =
                         onChange={e => moveTask(task.id, e.target.value as TaskStatus)}
                         className="text-xs font-semibold border border-gray-200 rounded-lg px-2.5 py-1.5 bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition-all"
                       >
-                        {TASK_STATUSES.map(s => (
+                        {statusesFor(user?.role, task.status).map(s => (
                           <option key={s.key} value={s.key}>
                             {s.label}
                           </option>
