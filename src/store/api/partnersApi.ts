@@ -12,6 +12,8 @@ export interface Partner {
   contactRole: string | null
   contactEmail: string | null
   contactPhone: string | null
+  // Startups: roles they are hiring for right now
+  openings: string | null
   stage: string
   ownerId: string
   ownerName: string

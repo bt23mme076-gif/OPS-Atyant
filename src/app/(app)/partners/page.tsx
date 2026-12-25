@@ -60,13 +60,14 @@ function PartnerModal({ type, partner, onClose }: { type: PartnerType; partner?:
   const [addNote, noting] = useAddPartnerNoteMutation()
   const [form, setForm] = useState<Record<string, string>>(() => ({
     ...Object.fromEntries(FIELDS.map(([k]) => [k, (partner?.[k] as string) ?? ''])),
+    ...(type === 'startup' && { openings: partner?.openings ?? '' }),
     stage: partner?.stage ?? 'research',
     ownerId: partner?.ownerId ?? user?.id ?? '',
     nextFollowUp: partner?.nextFollowUp ?? '',
   }))
   const [note, setNote] = useState('')
   const [error, setError] = useState('')
-  const set = (k: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setForm((f) => ({ ...f, [k]: e.target.value }))
+  const set = (k: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setForm((f) => ({ ...f, [k]: e.target.value }))
 
   const missingDate = NEEDS_DATE.includes(form.stage) && !form.nextFollowUp
   const one = TYPES.find((t) => t.key === type)!.one
@@ -115,6 +116,14 @@ function PartnerModal({ type, partner, onClose }: { type: PartnerType; partner?:
               <input id={`p-${k}`} className="input" value={form[k]} onChange={set(k)} placeholder={hint} />
             </div>
           ))}
+          {type === 'startup' && (
+            <div className="sm:col-span-2">
+              <label className="label mb-1 block" htmlFor="p-openings">Current openings</label>
+              <textarea id="p-openings" className="input resize-none" rows={3} maxLength={2000} value={form.openings} onChange={set('openings')}
+                placeholder={'One role per line, e.g.\n2 React interns, remote, ₹10,000 a month'} />
+              <p className="mt-1 text-xs text-gray-500">Leave empty if they are not hiring.</p>
+            </div>
+          )}
           <div>
             <label className="label mb-1 block" htmlFor="p-stage">Stage</label>
             <select id="p-stage" className="input" value={form.stage} onChange={set('stage')}>
@@ -188,7 +197,7 @@ export default function PartnersPage() {
   const shown = ofType.filter((p) => {
     if (stage !== 'all' && p.stage !== stage) return false
     const q = search.trim().toLowerCase()
-    return !q || [p.name, p.city, p.contactName, p.ownerName].some((v) => v?.toLowerCase().includes(q))
+    return !q || [p.name, p.city, p.contactName, p.ownerName, p.openings].some((v) => v?.toLowerCase().includes(q))
   })
   const due = ofType.filter((p) => p.nextFollowUp && p.nextFollowUp <= today() && !CLOSED.includes(p.stage)).length
   const label = TYPES.find((t) => t.key === type)!
@@ -241,7 +250,7 @@ export default function PartnersPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-gray-100">
-                  {['Name', 'Contact', 'Stage', 'Owner', 'Next follow-up'].map((h) => (
+                  {['Name', 'Contact', ...(type === 'startup' ? ['Openings'] : []), 'Stage', 'Owner', 'Next follow-up'].map((h) => (
                     <th key={h} className="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">{h}</th>
                   ))}
                 </tr>
@@ -259,6 +268,11 @@ export default function PartnersPage() {
                         <p className="truncate">{p.contactName ?? '—'}</p>
                         {p.contactRole && <p className="truncate text-gray-400">{p.contactRole}</p>}
                       </td>
+                      {type === 'startup' && (
+                        <td className="max-w-[16rem] px-4 py-3 text-xs text-gray-600">
+                          <p className="line-clamp-2 whitespace-pre-line break-words" title={p.openings ?? undefined}>{p.openings ?? '—'}</p>
+                        </td>
+                      )}
                       <td className="px-4 py-3">
                         <span className={cn('whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium', STAGE[p.stage]?.tone)}>{STAGE[p.stage]?.label ?? p.stage}</span>
                       </td>
