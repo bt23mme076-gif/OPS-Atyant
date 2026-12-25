@@ -86,7 +86,7 @@ export default function AnnouncementsPage() {
               Create Announcement
             </h2>
             <p className="text-sm text-gray-500">
-              This will appear on every dashboard.
+              This will appear on every dashboard and be emailed to the whole team.
             </p>
           </div>
         </div>

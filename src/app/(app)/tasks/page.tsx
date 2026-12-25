@@ -15,7 +15,6 @@ import {
   Clock,
   AlertTriangle,
   Copy,
-  MessageSquareText,
   ExternalLink,
   Send,
   ClipboardCheck,
@@ -36,7 +35,7 @@ import { Button, Modal, Spinner, Empty } from '@/components/ui'
 import { formatDue, cn } from '@/lib/utils'
 import type { TaskStatus, Task } from '@/types'
 import toast from 'react-hot-toast'
-import { TASK_PRIORITIES, TASK_STATUSES, ROLES, SQUADS } from '@/lib/constants'
+import { TASK_PRIORITIES, TASK_STATUSES, ROLES } from '@/lib/constants'
 
 const PRIORITY_MAP = Object.fromEntries(TASK_PRIORITIES.map(p => [p.key, p]))
 
@@ -99,39 +98,6 @@ function getActiveTaskCount(tasks: Task[], userId: string) {
   }).length
 }
 
-function getWorkloadMeta(count: number) {
-  if (count >= 3) {
-    return {
-      label: 'Busy',
-      dot: 'bg-red-500',
-      text: 'text-red-600',
-      bg: 'bg-red-50',
-      border: 'border-red-100',
-      emoji: '🔴',
-    }
-  }
-
-  if (count >= 1) {
-    return {
-      label: 'Working',
-      dot: 'bg-amber-500',
-      text: 'text-amber-600',
-      bg: 'bg-amber-50',
-      border: 'border-amber-100',
-      emoji: '🟡',
-    }
-  }
-
-  return {
-    label: 'Available',
-    dot: 'bg-emerald-500',
-    text: 'text-emerald-600',
-    bg: 'bg-emerald-50',
-    border: 'border-emerald-100',
-    emoji: '🟢',
-  }
-}
-
 const normalize = (value?: string | null) =>
   String(value ?? '')
     .trim()
@@ -139,173 +105,24 @@ const normalize = (value?: string | null) =>
     .replace(/[_-]+/g, ' ')
     .replace(/\s+/g, ' ')
 
-const getUserId = (user: any) =>
-  user.id ?? user._id ?? user.userId ?? ''
-
 const getUserName = (user: any) =>
   user.name ?? user.fullName ?? user.username ?? user.email ?? 'Unnamed User'
 
 const getUserRole = (user: any) =>
   normalize(user.role ?? user.userRole ?? user.type)
 
-const getUserSquad = (user: any) =>
-  normalize(user.squad ?? user.team ?? user.department ?? user.category ?? user.domain)
+const isInternUser = (user: any) => getUserRole(user) === ROLES.INTERN
 
-const getSearchText = (user: any) =>
-  normalize([
-    user.squad,
-    user.team,
-    user.department,
-    user.category,
-    user.domain,
-    user.role,
-    user.userRole,
-    user.type,
-    user.position,
-    user.designation,
-    user.title,
-    user.name,
-    user.fullName,
-    user.email
-  ].filter(Boolean).join(' '))
+const isManagerUser = (user: any) => getUserRole(user) === ROLES.MANAGER
 
-const isInternUser = (user: any) => {
-  const role = getUserRole(user)
-  const text = getSearchText(user)
-
-  return (
-    role === normalize(ROLES.INTERN) ||
-    role.includes('INTERN') ||
-    text.includes('INTERN') ||
-    text.includes('STUDENT')
-  )
-}
-const isManagerUser = (user: any) => {
-  const role = getUserRole(user)
-  const text = getSearchText(user)
-
-  return (
-    role === normalize(ROLES.MANAGER) ||
-    role.includes('MANAGER') ||
-    text.includes('MANAGER')
-  )
-}
-
-const SQUAD_ALIASES: Record<string, string[]> = {
-  TECH: [
-    'TECH',
-    'TECH TEAM',
-    'TECHNICAL',
-    'TECHNICAL TEAM',
-    'WEB DEV',
-    'WEBDEV',
-    'WEB DEVELOPMENT',
-    'DEVELOPER',
-    'DEVELOPMENT'
-  ],
-  OUTREACH: [
-    'OUTREACH',
-    'OUTREACH TEAM',
-    'OUTREACH INTERN',
-    'MARKETING',
-    'MARKETING TEAM',
-    'SALES',
-    'SALES TEAM',
-    'LEAD',
-    'LEADS',
-    'LEAD GENERATION',
-    'COMMUNITY',
-    'PROMOTION',
-    'CAMPUS',
-    'RELATIONS'
-  ],
-  CONTENT: [
-    'CONTENT',
-    'CONTENT TEAM',
-    'CONTENT INTERN',
-    'WRITER',
-    'WRITING',
-    'COPYWRITER',
-    'COPY WRITER',
-    'COPYWRITING',
-    'SOCIAL MEDIA',
-    'SCRIPT',
-    'BLOG',
-    'POST',
-    'CREATIVE'
-  ],
-  PRODUCT: [
-    'PRODUCT',
-    'PRODUCT TEAM',
-    'PRODUCT INTERN',
-    'PRODUCT STRATEGY',
-    'STRATEGY',
-    'OPERATIONS',
-    'OPS',
-    'RESEARCH',
-    'ANALYST',
-    'BUSINESS',
-    'FEATURE'
-  ],
-  'HR DESIGN': [
-    'HR DESIGN',
-    'HR',
-    'HUMAN RESOURCE',
-    'HUMAN RESOURCES',
-    'DESIGN',
-    'DESIGN TEAM',
-    'UI',
-    'UX',
-    'UI UX',
-    'GRAPHIC',
-    'GRAPHIC DESIGN',
-    'DESIGNER'
-  ]
-}
-
-const getSquadKey = (value?: string | null) => {
-  const selected = normalize(value)
-
-  if (!selected) return ''
-
-  if (selected.includes('HR') && selected.includes('DESIGN')) return 'HR DESIGN'
-
-  const direct = Object.keys(SQUAD_ALIASES).find(key => normalize(key) === selected)
-
-  if (direct) return direct
-
-  const matched = Object.entries(SQUAD_ALIASES).find(([_, aliases]) =>
-    aliases.some(alias => selected === normalize(alias) || selected.includes(normalize(alias)))
-  )
-
-  return matched?.[0] ?? selected
-}
-
-const userMatchesSquad = (user: any, selectedSquad: string) => {
-  const squadKey = getSquadKey(selectedSquad)
-  const userSquad = getUserSquad(user)
-  const userText = getSearchText(user)
-
-  if (!squadKey) return true
-
-  const aliases = SQUAD_ALIASES[squadKey] ?? [squadKey]
-
-  return aliases.some(alias => {
-    const normalAlias = normalize(alias)
-
-    return (
-      userSquad === normalAlias ||
-      userSquad.includes(normalAlias) ||
-      userText.includes(normalAlias)
-    )
-  })
-}
+// Deactivated people drop off the board, so a task given to one would vanish.
+const isCurrentMember = (user: any) => user.status === 'ACTIVE' || user.status === 'PROBATION'
 
 // The assigned intern, or a manager of the task's squad, can submit until the task is done.
 function canSubmitWork(user: ReturnType<typeof useCurrentUser>, task: Task) {
   if (task.status === 'DONE') return false
   if (user?.role === ROLES.INTERN) return user.id === getTaskAssigneeId(task)
-  return user?.role === ROLES.MANAGER && getSquadKey(user.squad) === getSquadKey(task.squad)
+  return user?.role === ROLES.MANAGER && normalize(user.squad) === normalize(task.squad)
 }
 
 function getSubmission(task?: Task) {
@@ -344,6 +161,10 @@ async function copyText(value: string, label = 'Copied') {
     toast.error('Failed to copy')
   }
 }
+// Sent back by the reviewer and not resubmitted yet
+const needsChanges = (task?: Task) =>
+  task?.reviewStatus === 'CHANGES_REQUESTED' && task.status !== 'REVIEW' && task.status !== 'DONE'
+
 function getReviewMeta(task?: Task) {
   const reviewStatus = (task as any)?.reviewStatus
   const isApproved = reviewStatus === 'APPROVED' || task?.status === 'DONE'
@@ -358,6 +179,19 @@ function getReviewMeta(task?: Task) {
       badge: 'bg-green-600 text-white',
       badgeSoft: 'bg-green-50 text-green-700 border-green-200',
       ring: 'ring-green-100',
+    }
+  }
+
+  if (needsChanges(task)) {
+    return {
+      label: 'Changes requested',
+      emoji: '🟠',
+      card: 'border-orange-100 bg-orange-50/60',
+      text: 'text-orange-700',
+      subText: 'text-orange-600',
+      badge: 'bg-orange-600 text-white',
+      badgeSoft: 'bg-orange-50 text-orange-700 border-orange-200',
+      ring: 'ring-orange-100',
     }
   }
 
@@ -501,7 +335,8 @@ function TaskModal({
     priority: task?.priority ?? 'MEDIUM',
     squad: (task as any)?.squad ?? (user?.role === 'MANAGER' ? user?.squad ?? '' : ''),
     assignedToId: (task as any)?.assignedToId ?? (task as any)?.assignedTo?.id ?? '',
-    dueDate: task?.dueDate ? new Date(task.dueDate).toISOString().slice(0, 16) : '',
+    // Stored as the local time that was typed; going through UTC would shift it on every save
+    dueDate: task?.dueDate ? task.dueDate.replace(' ', 'T').slice(0, 16) : '',
     proofLink: (task as any)?.proofLink ?? '',
     // task.feedback is the raw stored JSON; the reviewer's comment is reviewFeedback
     feedback: task?.reviewFeedback ?? '',
@@ -517,59 +352,16 @@ const canReview = user?.role === ROLES.MANAGER || user?.role === ROLES.SUPER_ADM
   const f = (k: string) => (e: ChangeEvent<any>) =>
     setForm(p => ({ ...p, [k]: e.target.value }))
 
-  const selectedSquadKey = getSquadKey(form.squad)
-
-  const assignableBaseUsers = useMemo(() => {
-  return users
-    .filter((u: any) => {
-      if (isInternUser(u)) return true
-
-      if (user?.role === ROLES.SUPER_ADMIN && isManagerUser(u)) return true
-
-      return false
-    })
-    .filter((u: any) => getUserId(u))
-}, [users, user?.role])
-
-const exactSquadUsers = useMemo(() => {
-  return assignableBaseUsers.filter((u: any) => userMatchesSquad(u, form.squad))
-}, [assignableBaseUsers, form.squad])
-
-const assignableUsers = useMemo(() => {
-  if (!form.squad) return assignableBaseUsers
-
-  if (exactSquadUsers.length > 0) return exactSquadUsers
-
-  return []
-}, [form.squad, assignableBaseUsers, exactSquadUsers])
-
-  const selectedUser = users.find(u => u.id === form.assignedToId)
-  const selectedUserActiveTasks = selectedUser
-    ? getActiveTaskCount(allTasks, selectedUser.id)
-    : 0
-  const selectedWorkload = getWorkloadMeta(selectedUserActiveTasks)
-
-  const followUpMessage = selectedUser
-    ? `Hi ${selectedUser.name}, you have been assigned the task "${form.title || 'your task'}" under ${form.squad || 'your'} squad. Please complete it before the due date${form.dueDate ? ` (${new Date(form.dueDate).toLocaleString()})` : ''}. Let me know if you are blocked or need any clarification.`
-    : ''
-
-  async function copyFollowUpMessage() {
-    if (!followUpMessage) {
-      toast.error('Select an assignee first')
-      return
-    }
-
-    await copyText(followUpMessage, 'Follow-up message copied')
-  }
+  // Interns, plus managers when a founder assigns. An existing task keeps its assignee in the list.
+  const assignableUsers = users
+    .filter(u =>
+      u.id === task?.assignedToId ||
+      (isCurrentMember(u) && (isInternUser(u) || (user?.role === ROLES.SUPER_ADMIN && isManagerUser(u)))))
+    .sort((a, b) => getUserName(a).localeCompare(getUserName(b)))
 
   async function submit() {
     if (!form.title.trim()) {
       toast.error('Title is required')
-      return
-    }
-
-    if (!form.squad) {
-      toast.error('Please select a squad')
       return
     }
 
@@ -590,27 +382,9 @@ const assignableUsers = useMemo(() => {
       return
     }
 
-    const selectedUserIsIntern = isInternUser(selectedUser)
-const selectedUserIsManager = isManagerUser(selectedUser)
-
-if (!selectedUserIsIntern && !selectedUserIsManager) {
-  toast.error('Task can be assigned only to interns or managers')
-  return
-}
-
-if (selectedUserIsManager && user?.role !== ROLES.SUPER_ADMIN) {
-  toast.error('Only Super Admin can assign tasks to managers')
-  return
-}
-
-    if (!userMatchesSquad(selectedUser, form.squad)) {
-  toast.error('Selected assignee does not belong to this squad')
-  return
-}
-
     const resourceLinks = form.resourceLinks.split('\n').map((l) => l.trim()).filter(Boolean)
     if (resourceLinks.some((l) => !/^https?:\/\/\S+$/.test(l))) {
-      toast.error('Each resource link must start with http:// or https://')
+      toast.error('Each link must start with http:// or https://')
       return
     }
 
@@ -646,8 +420,9 @@ if (selectedUserIsManager && user?.role !== ROLES.SUPER_ADMIN) {
       }
 
       onClose()
-    } catch {
-      toast.error('Failed to save task')
+    } catch (error: any) {
+      // Validation errors arrive as a list
+      toast.error([error?.data?.message].flat().filter(Boolean).join(', ') || 'Failed to save task')
     }
   }
 
@@ -700,11 +475,23 @@ if (selectedUserIsManager && user?.role !== ROLES.SUPER_ADMIN) {
   return (
     <Modal open={open} onClose={onClose} title={isEdit ? 'Task Details' : 'New Task'} size="lg">
       <div className="space-y-4">
+        {!canReview && task && (needsChanges(task) || task.reviewFeedback) && (
+          <div className={cn('rounded-xl border px-4 py-3', reviewMeta.card)}>
+            <p className={cn('text-sm font-bold', reviewMeta.text)}>
+              {needsChanges(task) ? 'Changes requested' : 'Reviewer feedback'}
+            </p>
+            <p className="mt-1 text-sm text-gray-700 whitespace-pre-line break-words">
+              {task.reviewFeedback || 'No comment was left. Ask your reviewer what to change.'}
+            </p>
+          </div>
+        )}
+
         <div>
-          <label className="label block mb-1.5 text-xs font-semibold uppercase tracking-wider text-gray-500">
-            Title *
+          <label htmlFor="task-title" className="label block mb-1.5 text-xs font-semibold uppercase tracking-wider text-gray-500">
+            Task *
           </label>
           <input
+            id="task-title"
             className="input"
             value={form.title}
             onChange={f('title')}
@@ -715,159 +502,54 @@ if (selectedUserIsManager && user?.role !== ROLES.SUPER_ADMIN) {
         </div>
 
         <div>
-          <label className="label block mb-1.5 text-xs font-semibold uppercase tracking-wider text-gray-500">
-            Description
+          <label htmlFor="task-details" className="label block mb-1.5 text-xs font-semibold uppercase tracking-wider text-gray-500">
+            Details
           </label>
           <textarea
+            id="task-details"
             className="input resize-none"
             rows={3}
             value={form.description}
             onChange={f('description')}
-            placeholder="Optional details or context"
+            placeholder="How to do it, and what the finished work should look like"
             disabled={user?.role === ROLES.INTERN}
           />
         </div>
 
-        <div className="space-y-4">
-          <div>
-            <label htmlFor="task-partner" className="label block mb-1.5 text-xs font-semibold uppercase tracking-wider text-gray-500">
-              College or startup
-            </label>
-            <select
-              id="task-partner"
-              className="input"
-              value={form.partnerId}
-              onChange={f('partnerId')}
-              disabled={user?.role === ROLES.INTERN}
-            >
-              <option value="">Not linked</option>
-              {partners.map((p) => (
-                <option key={p.id} value={p.id}>{p.name} ({p.type})</option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label htmlFor="task-links" className="label block mb-1.5 text-xs font-semibold uppercase tracking-wider text-gray-500">
-              Resource links
-            </label>
-            <textarea
-              id="task-links"
-              className="input resize-none"
-              rows={2}
-              value={form.resourceLinks}
-              onChange={f('resourceLinks')}
-              placeholder="One per line: Drive folder, Sheet, deck"
-              disabled={user?.role === ROLES.INTERN}
-            />
-          </div>
-        </div>
-
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="label block mb-1.5 text-xs font-semibold uppercase tracking-wider text-gray-500">
-              Squad
+            <label htmlFor="task-assignee" className="label block mb-1.5 text-xs font-semibold uppercase tracking-wider text-gray-500">
+              Assign to *
             </label>
             <select
-              className="input"
-              value={form.squad}
-              disabled={user?.role === ROLES.INTERN}
-              onChange={(e) => {
-                const selectedSquad = e.target.value
-                setForm(p => ({
-                  ...p,
-                  squad: selectedSquad,
-                  assignedToId: '',
-                }))
-              }}
-            >
-              <option value="">Select squad</option>
-              {Object.entries(SQUADS).map(([k, v]) => (
-                <option key={k} value={v}>
-                  {k.replace('_', ' ')}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label className="label block mb-1.5 text-xs font-semibold uppercase tracking-wider text-gray-500">
-              Priority
-            </label>
-            <select
-              className="input"
-              value={form.priority}
-              onChange={f('priority')}
-              disabled={user?.role === ROLES.INTERN}
-            >
-              {TASK_PRIORITIES.map(p => (
-                <option key={p.key} value={p.key}>
-                  {p.label}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label className="label block mb-1.5 text-xs font-semibold uppercase tracking-wider text-gray-500">
-              Assign to
-            </label>
-            <select
+              id="task-assignee"
               className="input"
               value={form.assignedToId}
-              onChange={f('assignedToId')}
-              disabled={user?.role === ROLES.INTERN || !form.squad || assignableUsers.length === 0}
+              onChange={(e) => {
+                const person = users.find(u => u.id === e.target.value)
+                // The task goes to the person's own squad
+                setForm(p => ({ ...p, assignedToId: e.target.value, squad: person?.squad ?? '' }))
+              }}
+              disabled={user?.role === ROLES.INTERN}
             >
-              <option value="">
-                {!form.squad
-  ? 'Select squad first'
-  : assignableUsers.length === 0
-    ? 'No assignees in this squad'
-    : 'Select assignee'}
-              </option>
-
-              {assignableUsers.map((u: any) => {
-                const userId = getUserId(u)
-                const userName = getUserName(u)
-                const userSquad = getUserSquad(u)
-                const activeCount = getActiveTaskCount(allTasks, userId)
-                const workload = getWorkloadMeta(activeCount)
-
+              <option value="">Select a person</option>
+              {assignableUsers.map(u => {
+                const activeCount = getActiveTaskCount(allTasks, u.id)
                 return (
-                  <option key={userId} value={userId}>
-{workload.emoji} {userName} {isManagerUser(u) ? '(Manager)' : '(Intern)'} {userSquad ? `— ${userSquad}` : ''} — {activeCount === 0 ? 'Available' : `${activeCount} active task${activeCount > 1 ? 's' : ''}`}
+                  <option key={u.id} value={u.id} disabled={!u.squad}>
+                    {getUserName(u)} ({u.squad ? u.squad.replace('_', ' ') : 'no squad set'}){activeCount > 0 && ` · ${activeCount} open task${activeCount > 1 ? 's' : ''}`}
                   </option>
                 )
               })}
             </select>
-
-            {form.squad && assignableUsers.length === 0 && user?.role !== ROLES.INTERN && (
-              <p className="mt-1 text-[11px] text-red-500">
-                No assignees found for {selectedSquadKey || form.squad}. Please check if interns/managers are added with correct squad details.
-              </p>
-            )}
-
-            {assignableUsers.length > 0 && user?.role !== ROLES.INTERN && (
-              <div className="mt-2 flex flex-wrap gap-2">
-                <span className="text-[10px] font-semibold text-emerald-600 bg-emerald-50 px-2 py-1 rounded-full">
-                  🟢 Available
-                </span>
-                <span className="text-[10px] font-semibold text-amber-600 bg-amber-50 px-2 py-1 rounded-full">
-                  🟡 Has active task
-                </span>
-                <span className="text-[10px] font-semibold text-red-600 bg-red-50 px-2 py-1 rounded-full">
-                  🔴 Busy
-                </span>
-              </div>
-            )}
           </div>
 
           <div>
-            <label className="label block mb-1.5 text-xs font-semibold uppercase tracking-wider text-gray-500">
-              Due date
+            <label htmlFor="task-due" className="label block mb-1.5 text-xs font-semibold uppercase tracking-wider text-gray-500">
+              Due date *
             </label>
             <input
+              id="task-due"
               className="input"
               type="datetime-local"
               value={form.dueDate}
@@ -877,61 +559,62 @@ if (selectedUserIsManager && user?.role !== ROLES.SUPER_ADMIN) {
           </div>
         </div>
 
-        {!isEdit && form.assignedToId && selectedUser && (
-          <div className={cn('rounded-xl border px-4 py-3 text-xs space-y-3', selectedWorkload.bg, selectedWorkload.border)}>
-            <div className="flex items-start justify-between gap-3">
+        <details open={!!(task?.partnerId || task?.resourceLinks?.length)}>
+          <summary className="cursor-pointer text-sm font-medium text-gray-600 hover:text-gray-900">
+            More options
+          </summary>
+          <div className="mt-3 space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <p className={cn('font-bold flex items-center gap-2', selectedWorkload.text)}>
-                  <span className={cn('w-2 h-2 rounded-full', selectedWorkload.dot)} />
-                  Assignment record preview
-                </p>
-
-                <p className="mt-1 text-gray-700">
-                  This task will be assigned to{' '}
-                  <span className="font-bold">{selectedUser.name}</span>{' '}
-                  under <span className="font-bold">{form.squad}</span> squad.
-                </p>
-
-                <p className="mt-1 text-gray-600">
-                  Current workload:{' '}
-                  <span className={cn('font-bold', selectedWorkload.text)}>
-                    {selectedUserActiveTasks === 0
-                      ? 'Available'
-                      : `${selectedUserActiveTasks} active task${selectedUserActiveTasks > 1 ? 's' : ''} · ${selectedWorkload.label}`}
-                  </span>
-                </p>
+                <label htmlFor="task-priority" className="label block mb-1.5 text-xs font-semibold uppercase tracking-wider text-gray-500">
+                  Priority
+                </label>
+                <select
+                  id="task-priority"
+                  className="input"
+                  value={form.priority}
+                  onChange={f('priority')}
+                  disabled={user?.role === ROLES.INTERN}
+                >
+                  {TASK_PRIORITIES.map(p => (
+                    <option key={p.key} value={p.key}>{p.label}</option>
+                  ))}
+                </select>
               </div>
-
-              <Button
-                variant="secondary"
-                size="xs"
-                onClick={copyFollowUpMessage}
-                className="flex-shrink-0"
-              >
-                <Copy size={12} />
-                Copy message
-              </Button>
-            </div>
-
-            {selectedUserActiveTasks > 0 && (
-              <div className="rounded-lg bg-white/70 border border-white px-3 py-2 flex items-start gap-2">
-                <AlertTriangle size={14} className={selectedWorkload.text} />
-                <p className="text-gray-700">
-                  This assignee already has active work. Please assign only if the task is urgent or manageable.
-                </p>
+              <div>
+                <label htmlFor="task-partner" className="label block mb-1.5 text-xs font-semibold uppercase tracking-wider text-gray-500">
+                  About a college or startup
+                </label>
+                <select
+                  id="task-partner"
+                  className="input"
+                  value={form.partnerId}
+                  onChange={f('partnerId')}
+                  disabled={user?.role === ROLES.INTERN}
+                >
+                  <option value="">None</option>
+                  {partners.map((p) => (
+                    <option key={p.id} value={p.id}>{p.name} ({p.type})</option>
+                  ))}
+                </select>
               </div>
-            )}
-
-            <div className="rounded-lg bg-white/70 border border-white px-3 py-2">
-              <p className="font-semibold text-gray-700 flex items-center gap-1.5">
-                <MessageSquareText size={13} />
-                Follow-up message
-              </p>
-              <p className="mt-1 text-gray-500 leading-relaxed">{followUpMessage}</p>
             </div>
-                      </div>
-        )}
-          
+            <div>
+              <label htmlFor="task-links" className="label block mb-1.5 text-xs font-semibold uppercase tracking-wider text-gray-500">
+                Files or links they need
+              </label>
+              <textarea
+                id="task-links"
+                className="input resize-none"
+                rows={2}
+                value={form.resourceLinks}
+                onChange={f('resourceLinks')}
+                placeholder="Paste a Drive, Sheet or website link, one per line"
+                disabled={user?.role === ROLES.INTERN}
+              />
+            </div>
+          </div>
+        </details>
 
         {isEdit && hasSubmission(task) && (
           <div className="pt-4 border-t border-gray-100 space-y-4">
@@ -1147,7 +830,7 @@ function TaskCard({
           {submitted && (
             <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-purple-50 text-purple-600 flex items-center gap-1">
               <ClipboardCheck size={10} />
-              Submitted
+              {needsChanges(task) ? 'Changes requested' : 'Submitted'}
             </span>
           )}
         </div>
@@ -1279,13 +962,13 @@ function TaskCard({
     </>
   ) : (
     <>
-      <span className="w-2 h-2 rounded-full bg-yellow-500"></span>
-      Submitted
+      <span className={cn('w-2 h-2 rounded-full', needsChanges(task) ? 'bg-orange-500' : 'bg-yellow-500')}></span>
+      {needsChanges(task) ? 'Changes requested' : 'Submitted'}
     </>
   )}
 </p>
           <p className="text-[10px] text-purple-500 mt-0.5">
-            Open the task to review it
+            {needsChanges(task) ? 'Open the task to see the feedback' : 'Open the task to review it'}
           </p>
         </div>
       )}
@@ -1336,7 +1019,7 @@ export default function TasksPage() {
     }
 
     if (user?.role === ROLES.MANAGER) {
-      return allTasks.filter(t => getSquadKey(t.squad) === getSquadKey(user.squad))
+      return allTasks.filter(t => normalize(t.squad) === normalize(user.squad))
     }
 
     return allTasks
@@ -1757,8 +1440,8 @@ export default function TasksPage() {
     </>
   ) : (
     <>
-      <span className="w-2 h-2 rounded-full bg-yellow-500"></span>
-      Submitted
+      <span className={cn('w-2 h-2 rounded-full', needsChanges(task) ? 'bg-orange-500' : 'bg-yellow-500')}></span>
+      {needsChanges(task) ? 'Changes requested' : 'Submitted'}
     </>
   )}
 </span>
@@ -1854,4 +1537,4 @@ export default function TasksPage() {
       )}
     </div>
   )
-}
+}
