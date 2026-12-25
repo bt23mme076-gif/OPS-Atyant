@@ -68,7 +68,7 @@ export default function NotificationsPage() {
   const unread = notifications.filter(n => !n.isRead)
   const read = notifications.filter(n => n.isRead)
   const taskNotifications = notifications.filter(n => {
-    const text = `${n.title} ${n.message}`.toLowerCase()
+    const text = `${n.title} ${n.body}`.toLowerCase()
     return text.includes('task') || text.includes('assigned')
   })
 
@@ -160,7 +160,7 @@ export default function NotificationsPage() {
 
           <div className="divide-y divide-gray-50">
             {notifications.map(n => {
-              const meta = getNotificationMeta(n.title, n.message)
+              const meta = getNotificationMeta(n.title, n.body)
               const Icon = meta.icon
 
               return (
@@ -208,7 +208,7 @@ export default function NotificationsPage() {
                     </div>
 
                     <p className="text-xs text-gray-500 mt-1 leading-relaxed">
-                      {n.message}
+                      {n.body}
                     </p>
 
                     <p className="text-[10px] text-gray-400 mt-2">

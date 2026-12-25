@@ -311,7 +311,7 @@ export interface ActivityItem {
 export interface Notification {
   id: string
   title: string
-  message: string
+  body: string
   type: string
   isRead: boolean
   createdAt: string
