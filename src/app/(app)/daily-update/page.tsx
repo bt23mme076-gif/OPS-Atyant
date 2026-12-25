@@ -10,6 +10,8 @@ import {
   useGetDailyChartsQuery,
   useSubmitDailyUpdateMutation,
 } from '@/store/api/dailyUpdatesApi'
+import { useCreateAnnouncementMutation } from '@/store/api/announcementsApi'
+import { extractErrorMessage } from '@/lib/utils'
 
 const PURPLE = '#6965BC'
 const GREEN = '#16A34A'
@@ -130,6 +132,56 @@ function UpdateForm({ today }: { today?: DailyPoint }) {
   )
 }
 
+// Posts an announcement, which the backend emails and pushes to the whole current team.
+function TeamMessageForm({ senderName }: { senderName: string }) {
+  const [send, { isLoading }] = useCreateAnnouncementMutation()
+  const [text, setText] = useState('')
+  const [status, setStatus] = useState('')
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault()
+    const message = text.trim()
+    if (!message) {
+      setStatus('Write a message first.')
+      return
+    }
+    if (!confirm('Send this message to the whole team? Emails cannot be taken back.')) return
+    setStatus('')
+    try {
+      await send({ title: `Message from ${senderName}`, message, type: 'GENERAL' }).unwrap()
+      setText('')
+      setStatus('Sent to the whole team.')
+    } catch (err) {
+      setStatus(`Not sent: ${extractErrorMessage(err)}`)
+    }
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="card mb-6 grid gap-3 p-5">
+      <div>
+        <label htmlFor="team-message" className="text-lg font-bold text-gray-900">Message everyone</label>
+        <p id="team-message-hint" className="text-sm text-gray-500">
+          Goes to the whole team by email and phone alert, and shows on their dashboard.
+        </p>
+      </div>
+      <textarea
+        id="team-message"
+        aria-describedby="team-message-hint"
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        placeholder="e.g. Please log today's update before 10 pm"
+        rows={3}
+        maxLength={5000}
+        className="input"
+      />
+      <div className="flex items-center gap-3">
+        <Button type="submit" variant="primary" size="md" loading={isLoading}>Send to everyone</Button>
+        <p role="status" className="text-sm text-gray-600">{status}</p>
+      </div>
+    </form>
+  )
+}
+
 export default function DailyUpdatePage() {
   const user = useCurrentUser()
   const isIntern = user?.role === 'INTERN'
@@ -144,6 +196,7 @@ export default function DailyUpdatePage() {
         </p>
       </div>
 
+      {user?.role === 'SUPER_ADMIN' && <TeamMessageForm senderName={user.name.trim()} />}
       {isIntern && <UpdateForm today={charts[0]?.series.at(-1)} />}
 
       {isLoading ? (
